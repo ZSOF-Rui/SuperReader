@@ -49,7 +49,7 @@
 - 八达通真实卡号：纠正上一轮把 `FeliCa IDm` 当八达通号码的口径。八达通卡面 8/9 位卡号与 IDm 不同，卡内免密公开余额块不包含卡面卡号，官方 OCAP 查询需要联网。保持离线只读，`OctopusCardNumber` + `OctopusNumberStore` 支持在结果页补录卡面卡号，仅保存本机并按 IDm 关联，之后作为“八达通卡号”显示；界面把 IDm 明确标注为芯片识别码。
 - 启动与首连：移除 `ReaderViewModel.init` 中对大型 BIN 表的启动预热；`CardReader`/`EmvReader` 改为 `bankBinsProvider`，只有真正读到银行卡应用与卡号时才加载 BIN 表。交通卡路径不再触发 BIN 解析；命中已有交通应用后跳过旧澳门通 AMTJAVACARD 回退探测。保留站点表预热、连续空白记录停止、ISO-DEP 1.5 秒超时、命中后跳过无关私有/海外探测、600ms 回调冷却。
 - 开源与脱敏：公开仓库纳入受控源码/文档/站点（Android、Windows、iOS、测试、promo、docs）；真实 UID（`<已脱敏 UID>` 等）与真实交通联合卡号（北京/八达通全国通测试夹具）替换为合成数据；文档中本机路径、真实 UID 与厂商块已脱敏；不公开 `dist/`、`.tools/`、`.gradle*`、日志、keystore、真实卡/证件数据、第三方 APK/PDF 与 `04-deepseek` 第三方角色素材。
-- GitHub Actions：CI 增加 lab 单测；Pages 部署前通过 GitHub API 清理同一 run 的旧 `github-pages` artifact，修复重跑时重复 artifact 失败；公开仓库只保留 CI + Pages 工作流，不引入依赖私有签名 secret 的 tag 发布工作流。
+- GitHub Actions：CI 增加 lab 单测；Pages 部署前通过 GitHub API 清理同一 run 的旧 `github-pages` artifact，修复重跑时重复 artifact 失败；公开仓库只保留 CI + Pages 工作流，不引入依赖私有签名 secret 的 tag 发布工作流；另移除依赖上游已删除 `tools` 包的 `android-actions/setup-android@v3`，改用 runner 自带 SDK 的 sdkmanager 安装 platform 35/build-tools 35。
 - 验证：四个 flavor 各 **324 项 JVM 单测 / 0 失败 / 0 错误**；四包 clean 构建，ZIP 138=138、zipalign、apksigner 通过（Android Debug 测试证书 `c5446d7d…`）。用 SDK 自带 AVD `superreader`（重定向 `USERPROFILE`/`LOCALAPPDATA`/TEMP 到项目目录）安装并启动 2.0.4，首页 UI 层级与截图自审通过，无应用崩溃；模拟器无 NFC，不替代真卡验证。
 
 ### 2.2.1 上一轮修复（D66，2026-12-22 晚）
