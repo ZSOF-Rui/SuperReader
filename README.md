@@ -17,7 +17,7 @@
 | Android 预览版 | 2.0.2-preview1 (42) | `com.superreader.app.preview` | [SuperReader-2.0.2-preview1.apk](site/downloads/SuperReader-2.0.2-preview1.apk) |
 | Windows 测试版 | 1.1.0-preview2 | 免安装 zip | [SuperReader-Windows-1.1.0-preview2-r2.zip](site/downloads/SuperReader-Windows-1.1.0-preview2-r2.zip) |
 
-安装前请核对 SHA-256；方法见 [docs/VERIFY-RELEASES.md](docs/VERIFY-RELEASES.md)。正式版与预览版包名不同，可以同时安装；开发版 2.0.2-dev1 (46) 不对外发布。
+安装前请核对 SHA-256；方法见 [docs/VERIFY-RELEASES.md](docs/VERIFY-RELEASES.md)。正式版与预览版包名不同，可以同时安装；开发版 2.0.2-dev1 (46) 不对外发布。官网、GitHub 与 Release 已上线 2.0.2；Qoder 镜像站仍停在 2.0.1，待 Qoder 端发布准备好的镜像。
 
 ### Android 版本差异
 
