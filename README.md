@@ -15,11 +15,11 @@
 
 | 渠道 | 版本 | 包名 | 下载 |
 | --- | --- | --- | --- |
-| Android 正式版 | 2.0.4 (24) | `com.superreader.app` | [SuperReader-2.0.4.apk](site/downloads/SuperReader-2.0.4.apk) |
-| Android 预览版 | 2.0.4-preview1 (44) | `com.superreader.app.preview` | [SuperReader-2.0.4-preview1.apk](site/downloads/SuperReader-2.0.4-preview1.apk) |
+| Android 正式版 | 2.0.5 (25) | `com.superreader.app` | [SuperReader-2.0.5.apk](downloads/SuperReader-2.0.5.apk) |
+| Android 预览版 | 2.0.5-preview1 (45) | `com.superreader.app.preview` | [SuperReader-2.0.5-preview1.apk](downloads/SuperReader-2.0.5-preview1.apk) |
 | Windows 测试版 | 1.1.0-preview2 | 免安装 zip | [SuperReader-Windows-1.1.0-preview2-r2.zip](site/downloads/SuperReader-Windows-1.1.0-preview2-r2.zip) |
 
-安装前请核对 SHA-256；方法见 [docs/VERIFY-RELEASES.md](docs/VERIFY-RELEASES.md)。正式版与预览版包名不同，可以同时安装；开发版 2.0.4-dev1 (48) 不对外发布。Qoder 镜像站需由 Qoder 端发布 `dist/qsite` 中的镜像。
+安装前请核对 SHA-256；方法见 [docs/VERIFY-RELEASES.md](docs/VERIFY-RELEASES.md)。正式版与预览版包名不同，可以同时安装；开发版 2.0.5-dev1 (49) 不对外发布。Qoder 镜像站需由 Qoder 端发布 `dist/qsite` 中的镜像。
 
 ### Android 版本差异
 

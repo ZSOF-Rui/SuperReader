@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T23:27:07+08:00",
+  "updatedAt": "2026-12-23T00:06:22+08:00",
   "name": "卡阅 SuperReader",
   "description": "Android NFC 只读卡片信息工具。应用启动后与手动“检查更新”时会通过 HTTPS 读取官网、GitHub 与镜像站的版本清单，不上传卡片数据。本清单包含正式版与预览版两个通道。",
   "channels": {
@@ -9,27 +9,46 @@
       "packageName": "com.superreader.app",
       "channelNote": "稳定功能，公开下载默认推荐；六张实验卡仍是实验状态。",
       "latest": {
-        "versionName": "2.0.4",
-        "versionCode": 24,
-        "releasedAt": "2026-12-22T23:27:07+08:00",
-        "file": "downloads/SuperReader-2.0.4.apk",
-        "sizeBytes": 13820470,
-        "sha256": "a7b15208e585aa38ca0655bf4afb94243be53d2762d88146606f28f9657f52dc",
+        "versionName": "2.0.5",
+        "versionCode": 25,
+        "releasedAt": "2026-12-23T00:06:22+08:00",
+        "file": "downloads/SuperReader-2.0.5.apk",
+        "sizeBytes": 13820218,
+        "sha256": "d1142c36e18bdb5df39f4f7c5b51548c715088f846c377d72d73a36204e74357",
         "minSdk": 26,
         "minAndroid": "8.0",
         "experimental": true,
         "notes": [
-          "结果页首页新增“应用卡号”面板：交通联合卡号、澳门通卡号等副应用号码与主应用号码分开显示；八达通明确标注 FeliCa IDm 是芯片识别码，与卡面 8/9 位八达通卡号不是同一个号码。",
-          "八达通卡面卡号：卡内免密公开块不含该号码，本应用保持离线只读、不向 OCAP 上传 IDm；结果页支持把实体卡面或八达通 App 中的卡号仅保存在本机并按 IDm 关联，之后直接显示为“八达通卡号”。",
-          "首连与启动：不再在应用启动时预热大型 BIN 表，只有真正识别出银行卡应用与卡号后才按需加载；命中已有交通应用后跳过旧澳门通 AMTJAVACARD 回退探测；保留站点表后台预热、连续空白记录停止、ISO-DEP 1.5 秒超时、命中后跳过无关私有/海外探测及重复回调冷却。",
-          "开源与 CI：完整原创源码（Android/Windows/iOS/测试/公开数据/站点）纳入公开仓库；测试夹具中的真实 UID 与真实交通联合卡号已替换为合成数据，文档中的本机路径与历史卡片标识已脱敏；修复 GitHub Pages 重跑时重复 github-pages artifact 导致部署失败的问题；CI 增加 lab flavor 单测。",
-          "验证与边界：四个 flavor 各 324 项 JVM 单测通过，四包 clean 构建与 ZIP/对齐/签名校验通过；SDK 模拟器安装启动 2.0.4 并完成首页冒烟审查。模拟器无 NFC，真实卡号读取速度、八达通卡号补录与双标卡显示仍需用户在真机复测；只读边界未变。",
-          "版本升到 2.0.4 (24)，上一版 2.0.3 资产与历史保留。"
+          "发布流程自动化验证：本次仅提交源码版本递增与更新说明，由 GitHub Actions 自动完成四个 flavor 单测、Debug APK 构建、稳定测试签名校验、GitHub Release 创建、APK 与 SHA-256 上传、站点清单/下载页/更新日志回写以及 GitHub Pages 部署。",
+          "Android 应用源码、读卡协议与界面功能与 2.0.4 保持一致，无新增权限或行为变更；仍为只读、离线解析、Android Debug 测试签名。",
+          "四个 flavor 版本同步升到 official 2.0.5 (25)、preview 2.0.5-preview1 (45)、dev 2.0.5-dev1 (49)、lab 0.1.0-lab16 (9016)。开发版与实验室版继续只在本机构建，不发布。",
+          "本版本由 GitHub Actions 自动构建与发布（Android Debug 测试签名）；请核对 SHA-256。"
         ],
-        "buildId": "20261222T152707Z",
-        "builtAt": 1797953227924
+        "buildId": "gha-51104550710-1",
+        "builtAt": 1797955582275
       },
       "history": [
+        {
+          "versionName": "2.0.4",
+          "versionCode": 24,
+          "releasedAt": "2026-12-22T23:27:07+08:00",
+          "file": "downloads/SuperReader-2.0.4.apk",
+          "sizeBytes": 13820470,
+          "sha256": "a7b15208e585aa38ca0655bf4afb94243be53d2762d88146606f28f9657f52dc",
+          "minSdk": 26,
+          "minAndroid": "8.0",
+          "experimental": true,
+          "notes": [
+            "结果页首页新增“应用卡号”面板：交通联合卡号、澳门通卡号等副应用号码与主应用号码分开显示；八达通明确标注 FeliCa IDm 是芯片识别码，与卡面 8/9 位八达通卡号不是同一个号码。",
+            "八达通卡面卡号：卡内免密公开块不含该号码，本应用保持离线只读、不向 OCAP 上传 IDm；结果页支持把实体卡面或八达通 App 中的卡号仅保存在本机并按 IDm 关联，之后直接显示为“八达通卡号”。",
+            "首连与启动：不再在应用启动时预热大型 BIN 表，只有真正识别出银行卡应用与卡号后才按需加载；命中已有交通应用后跳过旧澳门通 AMTJAVACARD 回退探测；保留站点表后台预热、连续空白记录停止、ISO-DEP 1.5 秒超时、命中后跳过无关私有/海外探测及重复回调冷却。",
+            "开源与 CI：完整原创源码（Android/Windows/iOS/测试/公开数据/站点）纳入公开仓库；测试夹具中的真实 UID 与真实交通联合卡号已替换为合成数据，文档中的本机路径与历史卡片标识已脱敏；修复 GitHub Pages 重跑时重复 github-pages artifact 导致部署失败的问题；CI 增加 lab flavor 单测。",
+            "验证与边界：四个 flavor 各 324 项 JVM 单测通过，四包 clean 构建与 ZIP/对齐/签名校验通过；SDK 模拟器安装启动 2.0.4 并完成首页冒烟审查。模拟器无 NFC，真实卡号读取速度、八达通卡号补录与双标卡显示仍需用户在真机复测；只读边界未变。",
+            "版本升到 2.0.4 (24)，上一版 2.0.3 资产与历史保留。"
+          ],
+          "buildId": "20261222T152707Z",
+          "builtAt": 1797953227924
+        },
         {
           "versionName": "2.0.3",
           "versionCode": 23,
@@ -259,27 +278,46 @@
       "packageName": "com.superreader.app.preview",
       "channelNote": "实验功能，独立包名，测试签名；请先看实验卡说明。",
       "latest": {
-        "versionName": "2.0.4-preview1",
-        "versionCode": 44,
-        "releasedAt": "2026-12-22T23:27:07+08:00",
-        "file": "downloads/SuperReader-2.0.4-preview1.apk",
-        "sizeBytes": 13820486,
-        "sha256": "db22270f84015bb9a9f897bbb145f52e2bd8e48dfc2a8f1c5cfa769c9a7c5cd5",
+        "versionName": "2.0.5-preview1",
+        "versionCode": 45,
+        "releasedAt": "2026-12-23T00:06:22+08:00",
+        "file": "downloads/SuperReader-2.0.5-preview1.apk",
+        "sizeBytes": 13820234,
+        "sha256": "169ee05e514ca9a3dc5194ee9afb3528e3a82a8d7e2dd63d84df066b0478ab73",
         "minSdk": 26,
         "minAndroid": "8.0",
         "experimental": true,
         "notes": [
-          "结果页首页新增“应用卡号”面板：交通联合卡号、澳门通卡号等副应用号码与主应用号码分开显示；八达通明确标注 FeliCa IDm 是芯片识别码，与卡面 8/9 位八达通卡号不是同一个号码。",
-          "八达通卡面卡号：卡内免密公开块不含该号码，本应用保持离线只读、不向 OCAP 上传 IDm；结果页支持把实体卡面或八达通 App 中的卡号仅保存在本机并按 IDm 关联，之后直接显示为“八达通卡号”。",
-          "首连与启动：不再在应用启动时预热大型 BIN 表，只有真正识别出银行卡应用与卡号后才按需加载；命中已有交通应用后跳过旧澳门通 AMTJAVACARD 回退探测；保留站点表后台预热、连续空白记录停止、ISO-DEP 1.5 秒超时、命中后跳过无关私有/海外探测及重复回调冷却。",
-          "开源与 CI：完整原创源码（Android/Windows/iOS/测试/公开数据/站点）纳入公开仓库；测试夹具中的真实 UID 与真实交通联合卡号已替换为合成数据，文档中的本机路径与历史卡片标识已脱敏；修复 GitHub Pages 重跑时重复 github-pages artifact 导致部署失败的问题；CI 增加 lab flavor 单测。",
-          "验证与边界：四个 flavor 各 324 项 JVM 单测通过，四包 clean 构建与 ZIP/对齐/签名校验通过；SDK 模拟器安装启动 2.0.4 并完成首页冒烟审查。模拟器无 NFC，真实卡号读取速度、八达通卡号补录与双标卡显示仍需用户在真机复测；只读边界未变。",
-          "版本升到 2.0.4-preview1 (44)，继续保留手机读卡桥接与开发设置项；四包单测与模拟器首页冒烟通过，真卡行为待用户复测。"
+          "发布流程自动化验证：本次仅提交源码版本递增与更新说明，由 GitHub Actions 自动完成四个 flavor 单测、Debug APK 构建、稳定测试签名校验、GitHub Release 创建、APK 与 SHA-256 上传、站点清单/下载页/更新日志回写以及 GitHub Pages 部署。",
+          "Android 应用源码、读卡协议与界面功能与 2.0.4 保持一致，无新增权限或行为变更；仍为只读、离线解析、Android Debug 测试签名。",
+          "四个 flavor 版本同步升到 official 2.0.5 (25)、preview 2.0.5-preview1 (45)、dev 2.0.5-dev1 (49)、lab 0.1.0-lab16 (9016)。开发版与实验室版继续只在本机构建，不发布。",
+          "本版本由 GitHub Actions 自动构建与发布（Android Debug 测试签名）；请核对 SHA-256。"
         ],
-        "buildId": "20261222T152707Z",
-        "builtAt": 1797953227924
+        "buildId": "gha-51104550710-1",
+        "builtAt": 1797955582275
       },
       "history": [
+        {
+          "versionName": "2.0.4-preview1",
+          "versionCode": 44,
+          "releasedAt": "2026-12-22T23:27:07+08:00",
+          "file": "downloads/SuperReader-2.0.4-preview1.apk",
+          "sizeBytes": 13820486,
+          "sha256": "db22270f84015bb9a9f897bbb145f52e2bd8e48dfc2a8f1c5cfa769c9a7c5cd5",
+          "minSdk": 26,
+          "minAndroid": "8.0",
+          "experimental": true,
+          "notes": [
+            "结果页首页新增“应用卡号”面板：交通联合卡号、澳门通卡号等副应用号码与主应用号码分开显示；八达通明确标注 FeliCa IDm 是芯片识别码，与卡面 8/9 位八达通卡号不是同一个号码。",
+            "八达通卡面卡号：卡内免密公开块不含该号码，本应用保持离线只读、不向 OCAP 上传 IDm；结果页支持把实体卡面或八达通 App 中的卡号仅保存在本机并按 IDm 关联，之后直接显示为“八达通卡号”。",
+            "首连与启动：不再在应用启动时预热大型 BIN 表，只有真正识别出银行卡应用与卡号后才按需加载；命中已有交通应用后跳过旧澳门通 AMTJAVACARD 回退探测；保留站点表后台预热、连续空白记录停止、ISO-DEP 1.5 秒超时、命中后跳过无关私有/海外探测及重复回调冷却。",
+            "开源与 CI：完整原创源码（Android/Windows/iOS/测试/公开数据/站点）纳入公开仓库；测试夹具中的真实 UID 与真实交通联合卡号已替换为合成数据，文档中的本机路径与历史卡片标识已脱敏；修复 GitHub Pages 重跑时重复 github-pages artifact 导致部署失败的问题；CI 增加 lab flavor 单测。",
+            "验证与边界：四个 flavor 各 324 项 JVM 单测通过，四包 clean 构建与 ZIP/对齐/签名校验通过；SDK 模拟器安装启动 2.0.4 并完成首页冒烟审查。模拟器无 NFC，真实卡号读取速度、八达通卡号补录与双标卡显示仍需用户在真机复测；只读边界未变。",
+            "版本升到 2.0.4-preview1 (44)，继续保留手机读卡桥接与开发设置项；四包单测与模拟器首页冒烟通过，真卡行为待用户复测。"
+          ],
+          "buildId": "20261222T152707Z",
+          "builtAt": 1797953227924
+        },
         {
           "versionName": "2.0.3-preview1",
           "versionCode": 43,
