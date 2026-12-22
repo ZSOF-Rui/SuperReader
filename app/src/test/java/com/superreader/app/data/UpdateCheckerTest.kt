@@ -389,12 +389,12 @@ class UpdateCheckerTest {
             "com.superreader.app",
             UpdateSource.SITE
         )
-        assertEquals("2.0.3", stable?.versionName)
-        assertEquals(23, stable?.versionCode)
-        assertEquals("downloads/SuperReader-2.0.3.apk", stable?.file)
-        assertEquals(13804086L, stable?.sizeBytes)
-        assertEquals("20261222T133235Z", stable?.buildId)
-        assertEquals(1797946355544L, stable?.builtAt)
+        assertEquals("2.0.4", stable?.versionName)
+        assertEquals(24, stable?.versionCode)
+        assertEquals("downloads/SuperReader-2.0.4.apk", stable?.file)
+        assertEquals(13820470L, stable?.sizeBytes)
+        assertEquals("20261222T152707Z", stable?.buildId)
+        assertEquals(1797953227924L, stable?.builtAt)
 
         val preview = UpdateChecker.parseRelease(
             body,
@@ -402,12 +402,12 @@ class UpdateCheckerTest {
             "com.superreader.app.preview",
             UpdateSource.GITHUB
         )
-        assertEquals("2.0.3-preview1", preview?.versionName)
-        assertEquals(43, preview?.versionCode)
-        assertEquals("downloads/SuperReader-2.0.3-preview1.apk", preview?.file)
-        assertEquals(13804102L, preview?.sizeBytes)
-        assertEquals("20261222T133235Z", preview?.buildId)
-        assertEquals(1797946355544L, preview?.builtAt)
+        assertEquals("2.0.4-preview1", preview?.versionName)
+        assertEquals(44, preview?.versionCode)
+        assertEquals("downloads/SuperReader-2.0.4-preview1.apk", preview?.file)
+        assertEquals(13820486L, preview?.sizeBytes)
+        assertEquals("20261222T152707Z", preview?.buildId)
+        assertEquals(1797953227924L, preview?.builtAt)
 
         assertNull(
             UpdateChecker.parseRelease(body, "stable", "com.superreader.app.preview", UpdateSource.SITE)
@@ -416,7 +416,9 @@ class UpdateCheckerTest {
 
     @Test
     fun shippedMirrorManifestMatchesPublishedChannels() {
-        val file = File("../dist/qsite/data/releases.json")
+        // 公开仓库不提交 dist/；镜像目录不存在时用同源的站点清单覆盖解析器回归。
+        val file = File("../dist/qsite/data/releases.json").takeIf { it.isFile }
+            ?: File("../site/data/releases.json")
         assertTrue("missing ${file.absolutePath}", file.isFile)
         val body = file.readText()
 
@@ -426,12 +428,12 @@ class UpdateCheckerTest {
             "com.superreader.app",
             UpdateSource.QSITE
         )
-        assertEquals("2.0.3", stable?.versionName)
-        assertEquals(23, stable?.versionCode)
-        assertEquals("downloads/SuperReader-2.0.3.apk", stable?.file)
-        assertEquals(13804086L, stable?.sizeBytes)
-        assertEquals("20261222T133235Z", stable?.buildId)
-        assertEquals(1797946355544L, stable?.builtAt)
+        assertEquals("2.0.4", stable?.versionName)
+        assertEquals(24, stable?.versionCode)
+        assertEquals("downloads/SuperReader-2.0.4.apk", stable?.file)
+        assertEquals(13820470L, stable?.sizeBytes)
+        assertEquals("20261222T152707Z", stable?.buildId)
+        assertEquals(1797953227924L, stable?.builtAt)
 
         val preview = UpdateChecker.parseRelease(
             body,
@@ -439,11 +441,11 @@ class UpdateCheckerTest {
             "com.superreader.app.preview",
             UpdateSource.QSITE
         )
-        assertEquals("2.0.3-preview1", preview?.versionName)
-        assertEquals(43, preview?.versionCode)
-        assertEquals("downloads/SuperReader-2.0.3-preview1.apk", preview?.file)
-        assertEquals(13804102L, preview?.sizeBytes)
-        assertEquals("20261222T133235Z", preview?.buildId)
-        assertEquals(1797946355544L, preview?.builtAt)
+        assertEquals("2.0.4-preview1", preview?.versionName)
+        assertEquals(44, preview?.versionCode)
+        assertEquals("downloads/SuperReader-2.0.4-preview1.apk", preview?.file)
+        assertEquals(13820486L, preview?.sizeBytes)
+        assertEquals("20261222T152707Z", preview?.buildId)
+        assertEquals(1797953227924L, preview?.builtAt)
     }
 }
