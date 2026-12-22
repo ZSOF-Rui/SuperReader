@@ -55,7 +55,9 @@ jobs:
           if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
             mkdir -p "$HOME/.android"
             printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+            chmod 600 "$HOME/.android/debug.keystore"
             keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android > /dev/null
+            echo "ANDROID_USER_HOME=${HOME}/.android" >> "$GITHUB_ENV"
             echo "Using the repository debug keystore."
           else
             echo "::warning::ANDROID_DEBUG_KEYSTORE_BASE64 is not set; this run's debug APK may use a runner-generated key."
@@ -133,6 +135,7 @@ jobs:
               app/build/outputs/apk/preview/debug/app-preview-debug.apk; do
               certs="$("$apksigner" verify --print-certs "$apk")"
               grep -q "SHA-256 digest: ${expected}" <<<"$certs" || {
+                echo "$certs" | grep 'SHA-256 digest' || true
                 echo "::error file=$apk::APK is not signed with the stable test certificate (${expected}…)"
                 exit 1
               }
