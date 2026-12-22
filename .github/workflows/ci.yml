@@ -1,22 +1,31 @@
-name: CI
+name: CI and Auto Release
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '只运行测试与构建，不自动发布或更新站点'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   android:
     name: Android tests and debug APKs
     runs-on: ubuntu-latest
+    outputs:
+      build_id: ${{ steps.buildmeta.outputs.id }}
+      build_time: ${{ steps.buildmeta.outputs.epoch }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -27,10 +36,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Compute build id
+        id: buildmeta
+        run: |
+          set -euo pipefail
+          epoch="$(date +%s%3N)"
+          build_id="gha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          echo "id=${build_id}" >> "$GITHUB_OUTPUT"
+          echo "epoch=${epoch}" >> "$GITHUB_OUTPUT"
+          echo "BUILD_ID=${build_id}" >> "$GITHUB_ENV"
+          echo "BUILD_TIME=${epoch}" >> "$GITHUB_ENV"
+
       - name: Restore stable test signing key
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
         run: |
+          set -euo pipefail
           if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
             mkdir -p "$HOME/.android"
             printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
@@ -73,10 +94,12 @@ jobs:
             :app:assembleDevDebug \
             --stacktrace
 
-      - name: Verify permissions and HTTPS update endpoints
+      - name: Verify permissions, endpoints and stable signing certificate
         run: |
           set -euo pipefail
-          aapt="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools/35.0.0/aapt"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          aapt="$SDK_ROOT/build-tools/35.0.0/aapt"
+          apksigner="$SDK_ROOT/build-tools/35.0.0/apksigner"
           for apk in app/build/outputs/apk/*/debug/*.apk; do
             echo "== $apk"
             permissions="$("$aapt" dump permissions "$apk")"
@@ -103,6 +126,20 @@ jobs:
           grep -q 'https://superreader.828696.xyz/data/releases.json' "$updater"
           grep -q 'https://raw.githubusercontent.com/ZSOF-Rui/SuperReader/main/site/data/releases.json' "$updater"
 
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            expected="c5446d7d"
+            for apk in \
+              app/build/outputs/apk/official/debug/app-official-debug.apk \
+              app/build/outputs/apk/preview/debug/app-preview-debug.apk; do
+              certs="$("$apksigner" verify --print-certs "$apk")"
+              grep -q "SHA-256 digest: ${expected}" <<<"$certs" || {
+                echo "::error file=$apk::APK is not signed with the stable test certificate (${expected}…)"
+                exit 1
+              }
+            done
+            echo "Stable test signing certificate verified."
+          fi
+
       - name: Upload debug APKs
         uses: actions/upload-artifact@v4
         with:
@@ -123,5 +160,151 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Check site and release tooling
+        run: |
+          node --check site/assets/app.js
+          node scripts/release-tools.test.mjs
+          node scripts/check-site.mjs
+
+  release:
+    name: Auto publish release and update site
+    needs: [android, site]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.dry_run != true)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      published: ${{ steps.prepare.outputs.released }}
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Detect source version bump
+        id: detect
+        run: node scripts/release-tools.mjs detect --github-output
+
+      - name: Download built APKs
+        if: steps.detect.outputs.stable_changed == 'true' || steps.detect.outputs.preview_changed == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: superreader-debug-apks
+          path: artifacts
+
+      - name: Prepare manifest, downloads and website files
+        id: prepare
+        if: steps.detect.outputs.stable_changed == 'true' || steps.detect.outputs.preview_changed == 'true'
+        env:
+          BUILD_ID: ${{ needs.android.outputs.build_id }}
+          BUILD_TIME: ${{ needs.android.outputs.build_time }}
+        run: |
+          set -euo pipefail
+          node scripts/release-tools.mjs prepare \
+            --official-apk artifacts/official/debug/app-official-debug.apk \
+            --preview-apk artifacts/preview/debug/app-preview-debug.apk \
+            --build-id "$BUILD_ID" \
+            --built-at "$BUILD_TIME" \
+            --github-output
+          node scripts/check-site.mjs
+
+      - name: Create or update GitHub Releases
+        if: steps.prepare.outputs.released == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for channel in stable preview; do
+            changed="$(jq -r --arg channel "$channel" '.[$channel].changed' .release/metadata.json)"
+            [ "$changed" = "true" ] || continue
+            tag="$(jq -r --arg channel "$channel" '.[$channel].tag' .release/metadata.json)"
+            file="$(jq -r --arg channel "$channel" '.[$channel].file' .release/metadata.json)"
+            notes="$(jq -r --arg channel "$channel" '.[$channel].notesFile' .release/metadata.json)"
+            sum="$(jq -r --arg channel "$channel" '.[$channel].sumFile' .release/metadata.json)"
+            prerelease="$(jq -r --arg channel "$channel" '.[$channel].prerelease' .release/metadata.json)"
+            if gh release view "$tag" > /dev/null 2>&1; then
+              echo "Release $tag exists; uploading assets idempotently."
+              gh release upload "$tag" "site/$file" "$sum" --clobber
+            elif [ "$prerelease" = "true" ]; then
+              gh release create "$tag" "site/$file" "$sum" --title "卡阅 $tag" --notes-file "$notes" --prerelease
+            else
+              gh release create "$tag" "site/$file" "$sum" --title "卡阅 $tag" --notes-file "$notes" --latest
+            fi
+          done
+
+      - name: Commit generated release metadata and site files
+        if: steps.prepare.outputs.released == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site README.md CHANGELOG.md
+          if git diff --cached --quiet; then
+            echo "No generated file changes to commit."
+            exit 0
+          fi
+          stable="$(jq -r '.stable.versionName' .release/metadata.json)"
+          preview="$(jq -r '.preview.versionName' .release/metadata.json)"
+          git commit -m "chore(release): publish ${stable} and ${preview} [skip ci]"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
+
+  deploy-pages:
+    name: Deploy updated site to GitHub Pages
+    needs: [release]
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Check release manifest and local assets
         run: node scripts/check-site.mjs
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Remove stale github-pages artifacts from reruns
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          ids="$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name=="github-pages") | .id')"
+          for id in $ids; do
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id"
+          done
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

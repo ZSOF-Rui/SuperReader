@@ -117,14 +117,16 @@ node scripts/check-site.mjs
 
 ## 发布流程
 
-1. 更新 `site/downloads/` 中的安装包，文件名带版本号。
-2. 更新 `site/data/releases.json` 对应渠道的 `versionCode`、大小、SHA-256 与说明；正常发版时 `versionCode` 递增。若确实需要保持版本号不变重发，必须写入新的 `buildId` 与更大的 `builtAt`，否则已安装的同版本构建不会认为它是更新。
-3. 同步更新 `site/index.html` 中展示的版本、大小与 SHA-256。
-4. 运行 `node scripts/check-site.mjs`。
-5. 提交并推送；GitHub Actions 检查通过后部署 `site/` 到 Pages。
-6. 同步 `site/data/releases.json` 与最新两个 APK 到本地 `dist/qsite/`，重新发布镜像站（第三更新源，不超过 50 MiB）。
+后续版本只需要提交源码：在 `app/build.gradle` 递增 official / preview（以及可选 dev / lab）的 `versionCode` 与 `versionName` 后推送到 `main`，GitHub Actions 会自动完成：
 
-详细步骤见 [site/README.md](site/README.md)。
+1. 四个 flavor 的 JVM 单元测试、Android Debug APK 构建、权限/HTTPS 端点与稳定测试签名校验；PR 和手动 `dry_run` 也可只运行测试与构建。
+2. 自动检测版本递增，下载 Actions 构建的 APK，生成 `site/downloads/` 安装包、`site/data/releases.json`、首页版本/哈希/日期与更新说明，并同步 README 下载表与 CHANGELOG。
+3. 创建或更新 GitHub Release（tag 为 `v<versionName>`），上传 APK 与 SHA-256 校验文件；正式版设为 latest，预览版设为 prerelease。
+4. 将生成的站点与发布文件提交回 `main`，并自动部署 GitHub Pages。
+
+没有递增版本号的提交只运行测试与构建，不产生重复 Release。稳定测试签名来自仓库 Actions Secret `ANDROID_DEBUG_KEYSTORE_BASE64`。Qoder 镜像站（第三更新源）仍需在 Qoder Desktop 端单独发布 `dist/qsite`。
+
+完整说明与边界见 [docs/AUTOMATED-RELEASE.md](docs/AUTOMATED-RELEASE.md)。
 
 ## 数据与许可
 

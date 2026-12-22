@@ -113,6 +113,7 @@
           ['stable', 'preview'].forEach(function (key) {
             if (data.channels[key] && data.channels[key].latest) hydrateDownload(key);
           });
+          hydrateGlobal();
           updateChannelHint();
           return data;
         });
@@ -132,6 +133,7 @@
     setText(panel, '.js-size', formatBytes(latest.sizeBytes));
     setText(panel, '.js-date', formatDate(latest.releasedAt));
     setText(panel, '.js-sha', latest.sha256);
+    setText(panel, '.js-release-summary', releaseSummary(latest));
 
     var link = panel.querySelector('.js-download');
     if (link) {
@@ -142,6 +144,38 @@
 
     var copy = panel.querySelector('.copy-sha');
     if (copy && latest.sha256) copy.setAttribute('data-sha', latest.sha256);
+  }
+
+  function releaseSummary(latest) {
+    if (!latest || !Array.isArray(latest.notes)) return '';
+    return latest.notes.slice(0, 3).join('；');
+  }
+
+  function fileName(file) {
+    if (!file) return '';
+    return String(file).split('/').pop();
+  }
+
+  function setAllText(selector, value) {
+    if (value === undefined || value === null || value === '') return;
+    document.querySelectorAll(selector).forEach(function (element) {
+      element.textContent = String(value);
+    });
+  }
+
+  function hydrateGlobal() {
+    var stable = latestRelease('stable');
+    var preview = latestRelease('preview');
+    if (stable) {
+      setAllText('.js-stable-version', stable.versionName);
+      setAllText('.js-stable-code', stable.versionCode);
+      setAllText('.js-stable-file', fileName(stable.file));
+    }
+    if (preview) {
+      setAllText('.js-preview-version', preview.versionName);
+      setAllText('.js-preview-code', preview.versionCode);
+      setAllText('.js-preview-file', fileName(preview.file));
+    }
   }
 
   function updateChannelHint() {

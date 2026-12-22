@@ -4,11 +4,14 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 
-def buildInstant = java.time.Instant.now()
-def buildId = java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'")
+// CI 通过环境变量固定同一次发布的构建标识；本地构建继续按当前时间生成。
+def envBuildTime = System.getenv("BUILD_TIME")?.trim()
+def envBuildId = System.getenv("BUILD_ID")?.trim()
+def buildEpoch = envBuildTime ? Long.parseLong(envBuildTime) : java.time.Instant.now().toEpochMilli()
+def buildInstant = java.time.Instant.ofEpochMilli(buildEpoch)
+def buildId = envBuildId ?: java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'")
     .withZone(java.time.ZoneOffset.UTC)
     .format(buildInstant)
-def buildEpoch = buildInstant.toEpochMilli()
 
 android {
     namespace 'com.superreader.app'
