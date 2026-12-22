@@ -13,19 +13,19 @@
 
 | 渠道 | 版本 | 包名 | 下载 |
 | --- | --- | --- | --- |
-| Android 正式版 | 2.0.2 (22) | `com.superreader.app` | [SuperReader-2.0.2.apk](site/downloads/SuperReader-2.0.2.apk) |
-| Android 预览版 | 2.0.2-preview1 (42) | `com.superreader.app.preview` | [SuperReader-2.0.2-preview1.apk](site/downloads/SuperReader-2.0.2-preview1.apk) |
+| Android 正式版 | 2.0.3 (23) | `com.superreader.app` | [SuperReader-2.0.3.apk](site/downloads/SuperReader-2.0.3.apk) |
+| Android 预览版 | 2.0.3-preview1 (43) | `com.superreader.app.preview` | [SuperReader-2.0.3-preview1.apk](site/downloads/SuperReader-2.0.3-preview1.apk) |
 | Windows 测试版 | 1.1.0-preview2 | 免安装 zip | [SuperReader-Windows-1.1.0-preview2-r2.zip](site/downloads/SuperReader-Windows-1.1.0-preview2-r2.zip) |
 
-安装前请核对 SHA-256；方法见 [docs/VERIFY-RELEASES.md](docs/VERIFY-RELEASES.md)。正式版与预览版包名不同，可以同时安装；开发版 2.0.2-dev1 (46) 不对外发布。官网、GitHub 与 Release 已上线 2.0.2；Qoder 镜像站仍停在 2.0.1，待 Qoder 端发布准备好的镜像。
+安装前请核对 SHA-256；方法见 [docs/VERIFY-RELEASES.md](docs/VERIFY-RELEASES.md)。正式版与预览版包名不同，可以同时安装；开发版 2.0.3-dev1 (47) 不对外发布。官网、GitHub 与 Release 将同步 2.0.3；Qoder 镜像站仍待 Qoder 端发布准备好的镜像。
 
 ### Android 版本差异
 
 | 版本 | 内容 |
 | --- | --- |
-| 正式版 2.0.2 | 修复中信银行 AMEX 人民币借记卡两套 AID 显示为两张卡：同卡组织、同发卡行、同归一化卡种（储蓄卡/借记卡）合并为一个变体；北京Pass复合卡识别并单列交联拓展钱包（MOT_T_CASH / EC），标题显示“北京Pass（北京互通卡）”；八达通全国通读取交通联合 31048500 号段后切换 NFC-F 继续读取八达通标准并合并两套钱包；悠游卡/MIFARE Classic 尝试 MAD 公开 Key B，认证通过但读块失败时以实际读到 16 字节块为准，并将 NFC 控制器 10 B2 错误按读取失败处理。保留电子证件 BAC 两种机读码顺序与 6984 回退、交易账本/备注、线路字段、密钥库、实验证件与六张实验卡。以上真卡问题仅完成代码与合成回放验证，待新包复测；数字人民币硬钱包未新增兼容。 |
-| 预览版 2.0.2-preview1 | 同步正式版的 AMEX 去重、北京Pass交联拓展钱包、八达通全国通续读与悠游卡 MIFARE 读块回退；继续保留手机读卡桥接（只监听本机局域网、只传脱敏诊断文本）与开发设置项；独立包名，可与正式版共存。以上真卡问题待新包复测。 |
-| 开发版 2.0.2-dev1 | 与预览版同源，用于内部核验；不对外发布 |
+| 正式版 2.0.3 | 修复多标卡只显示主应用号码：合并交通卡按应用列出各自卡号/序列号（如八达通 FeliCa IDm、澳门通卡号）；首次贴卡启动预热数据表、连续空白记录提前停止、命中后跳过无关私有/海外探测、ISO-DEP 超时缩短为 1.5 秒；ReaderMode 对同标签增加 600ms 冷却并在双标卡 NFC-F 二次轮询时放行，避免重复回调循环；非交联消费在交易摘要显示商户/终端（澳门通、T-money、Suica、悠游卡、PBOC 日志），地铁合并行程在站点未解析时仍保留“进站 → 出站”，公交恢复显示卡内线路码。随包站点表 26,473 行已覆盖上游 34 个 TU/5 个 CU 城市及上海/大连/太原公交表。以上改动待新包真卡复测；上一轮 AMEX、北京Pass、八达通全国通、悠游卡与电子证件修复保留。 |
+| 预览版 2.0.3-preview1 | 同步正式版的多标卡号码、贴卡等待、重复回调、非交联消费与地铁/公交显示修复；继续保留手机读卡桥接与开发设置项。以上改动待新包真卡复测。 |
+| 开发版 2.0.3-dev1 | 与预览版同源，用于内部核验；不对外发布 |
 
 ## 界面预览
 

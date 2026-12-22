@@ -29,14 +29,14 @@
       "label": "正式版",
       "packageName": "com.superreader.app",
       "latest": {
-        "versionName": "2.0.2",
-        "versionCode": 22,
-        "releasedAt": "2026-12-22T21:00:00+08:00",
-        "buildId": "20261222T125235Z",
-        "builtAt": 1797943955246,
-        "file": "downloads/SuperReader-2.0.2.apk",
+        "versionName": "2.0.3",
+        "versionCode": 23,
+        "releasedAt": "2026-12-22T21:40:00+08:00",
+        "buildId": "20261222T133235Z",
+        "builtAt": 1797946355544,
+        "file": "downloads/SuperReader-2.0.3.apk",
         "sizeBytes": 13804086,
-        "sha256": "13e72792cd14495b246e0ef74e029fbb3558466ff98810fb4c19944b65a9a7bb",
+        "sha256": "ad62ed014111d0a1b5ffebbdcc78d21fdcae5913158485b03abbef6dd04c0da7",
         "notes": ["…"]
       },
       "history": []
