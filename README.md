@@ -15,8 +15,8 @@
 
 | 渠道 | 版本 | 包名 | 下载 |
 | --- | --- | --- | --- |
-| Android 正式版 | 2.0.5 (25) | `com.superreader.app` | [SuperReader-2.0.5.apk](downloads/SuperReader-2.0.5.apk) |
-| Android 预览版 | 2.0.5-preview1 (45) | `com.superreader.app.preview` | [SuperReader-2.0.5-preview1.apk](downloads/SuperReader-2.0.5-preview1.apk) |
+| Android 正式版 | 2.0.5 (25) | `com.superreader.app` | [SuperReader-2.0.5.apk](site/downloads/SuperReader-2.0.5.apk) |
+| Android 预览版 | 2.0.5-preview1 (45) | `com.superreader.app.preview` | [SuperReader-2.0.5-preview1.apk](site/downloads/SuperReader-2.0.5-preview1.apk) |
 | Windows 测试版 | 1.1.0-preview2 | 免安装 zip | [SuperReader-Windows-1.1.0-preview2-r2.zip](site/downloads/SuperReader-Windows-1.1.0-preview2-r2.zip) |
 
 安装前请核对 SHA-256；方法见 [docs/VERIFY-RELEASES.md](docs/VERIFY-RELEASES.md)。正式版与预览版包名不同，可以同时安装；开发版 2.0.5-dev1 (49) 不对外发布。Qoder 镜像站需由 Qoder 端发布 `dist/qsite` 中的镜像。
@@ -25,9 +25,9 @@
 
 | 版本 | 内容 |
 | --- | --- |
-| 正式版 2.0.4 | 结果页首页新增“应用卡号”面板，分开列出交通联合卡号、澳门通卡号、八达通 FeliCa IDm 等；八达通明确区分芯片识别码与卡面 8/9 位号码，并支持将卡面号码仅保存在本机、按 IDm 关联后直接显示。首连优化：启动只后台预热站点表，大型 BIN 表延迟到确实识别出银行卡应用与卡号后再加载；已读取银行卡或交通卡后跳过无关 AID 盲扫与旧澳门通回退探测。保留 2.0.3 的多标合并、去重、交易摘要与公交/地铁显示修复。完整源码开源并修复 GitHub Pages 重复 artifact 问题。 |
-| 预览版 2.0.4-preview1 | 同步正式版的应用卡号、八达通卡号本机补录与首连/启动优化；继续保留手机读卡桥接与开发设置项。 |
-| 开发版 2.0.4-dev1 | 与预览版同源，用于内部核验；不对外发布 |
+| 正式版 | 结果页首页应用卡号、八达通卡面卡号本机补录与 FeliCa IDm 区分、延迟加载 BIN 表与首连优化；具体更新见 [CHANGELOG.md](CHANGELOG.md) 与 GitHub Release。 |
+| 预览版 | 同步正式版改动；保留手机读卡桥接与开发设置项。 |
+| 开发版 | 与预览版同源，用于内部核验；不对外发布。 |
 
 ## 界面预览
 

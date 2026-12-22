@@ -88,6 +88,7 @@ try {
   assert.ok(html.includes('正式版最新：2.0.5 (25)'));
   const readme = readFileSync(path.join(root, 'README.md'), 'utf8');
   assert.ok(readme.includes('| Android 正式版 | 2.0.5 (25) |'));
+  assert.ok(readme.includes('(site/downloads/SuperReader-2.0.5.apk)'));
   assert.ok(readme.includes('开发版 2.0.5-dev1 (49)'));
   const changelog = readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
   assert.ok(changelog.includes('Android 正式版 2.0.5 (25)'));

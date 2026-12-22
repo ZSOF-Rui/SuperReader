@@ -310,11 +310,11 @@ function updateReadme(root, manifest, gradle) {
   let text = readFileSync(file, 'utf8');
   text = text.replace(
     /^\| Android 正式版 \|.*$/m,
-    `| Android 正式版 | ${stable.versionName} (${stable.versionCode}) | \`com.superreader.app\` | [${basename(stable.file)}](${stable.file}) |`
+    `| Android 正式版 | ${stable.versionName} (${stable.versionCode}) | \`com.superreader.app\` | [${basename(stable.file)}](site/${stable.file}) |`
   );
   text = text.replace(
     /^\| Android 预览版 \|.*$/m,
-    `| Android 预览版 | ${preview.versionName} (${preview.versionCode}) | \`com.superreader.app.preview\` | [${basename(preview.file)}](${preview.file}) |`
+    `| Android 预览版 | ${preview.versionName} (${preview.versionCode}) | \`com.superreader.app.preview\` | [${basename(preview.file)}](site/${preview.file}) |`
   );
   text = text.replace(
     /开发版 \d+\.\d+\.\d+-dev\d+ \(\d+\)/g,

@@ -116,7 +116,7 @@ base64 -w0 ~/.android/debug.keystore > debug.keystore.base64
 ## 发布状态与限制
 
 - 当前下载是 **debug / 测试签名**，不是应用商店正式签名包。
-- 公开站点（官网与 GitHub）与 Release 已更新为正式版 2.0.4 (24) 与预览版 2.0.4-preview1 (44)；Qoder 镜像站需由 Qoder Desktop 发布准备好的 2.0.4 镜像。D67在结果页首页新增“应用卡号”面板，八达通明确区分 FeliCa IDm 与真实卡面 8/9 位卡号并支持本机补录；移除启动时大型 BIN 表预热，改在识别银行卡应用后延迟加载，并精简首连旧澳门通回退探测。完整原创源码经多轮脱敏后纳入公开仓库；四个 flavor 各 324 项单测、四包构建校验与模拟器首页冒烟通过；真卡行为待用户用 2.0.4 复测。
+- 公开站点（官网与 GitHub）与 Release 已由 GitHub Actions 自动更新为正式版 2.0.5 (25) 与预览版 2.0.5-preview1 (45)；本轮仅提交版本递增与更新说明源码，Actions 自动完成单测、Debug 构建、稳定测试签名校验、Release 上传、站点清单/首页/README/CHANGELOG 回写并部署 Pages。四条流水线 job 均成功；Qoder 镜像站仍需在 Qoder Desktop 发布准备好的镜像。
 - 下载区另有 Windows 1.1.0-preview2 测试包：PC/SC 只读，未在真实读卡器与真实银行卡上验收，无代码签名。
 - 站点已移除跨平台对比与相关描述；主站只保留 Android 下载、Windows 测试版下载、功能、卡片、开发进展、隐私与 FAQ。
 - 自定义域名 `superreader.828696.xyz` 已解析到 Cloudflare（104.21.30.65 / 172.67.172.53）；GitHub Pages 默认地址 `https://zsof-rui.github.io/SuperReader/` 不依赖该 DNS。

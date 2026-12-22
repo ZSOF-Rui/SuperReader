@@ -29,19 +29,31 @@
 
 | flavor | 包名 | 版本 | 公开分发 |
 | --- | --- | --- | --- |
-| official | `com.superreader.app` | 2.0.4 (24) | 是 |
-| preview | `com.superreader.app.preview` | 2.0.4-preview1 (44) | 是（预览） |
-| dev | `com.superreader.app.dev` | 2.0.4-dev1 (48) | 否 |
-| lab | `com.superreader.app.lab` | 0.1.0-lab15 (9015) | **绝不** |
+| official | `com.superreader.app` | 2.0.5 (25) | 是 |
+| preview | `com.superreader.app.preview` | 2.0.5-preview1 (45) | 是（预览） |
+| dev | `com.superreader.app.dev` | 2.0.5-dev1 (49) | 否 |
+| lab | `com.superreader.app.lab` | 0.1.0-lab16 (9016) | **绝不** |
 
-- 最新正式包：`dist/SuperReader-2.0.4.apk`，13,820,470 字节，SHA-256 `a7b15208e585aa38ca0655bf4afb94243be53d2762d88146606f28f9657f52dc`
-- 最新预览包：`dist/SuperReader-2.0.4-preview1.apk`，13,820,486 字节，SHA-256 `db22270f84015bb9a9f897bbb145f52e2bd8e48dfc2a8f1c5cfa769c9a7c5cd5`
-- 最新开发包：`dist/SuperReader-2.0.4-dev1.apk`，13,820,486 字节，SHA-256 `40cdd41f4c80a31f81fab49f1884b1a453848805acdeed8c216f23b43101186a`
-- 最新实验室包：`dist/SuperReader-0.1.0-lab15.apk`，13,820,486 字节，SHA-256 `22e4d6b5024512e2b52a30336f766f17c006a90dbacd6dbdb2761f4002c4e350`
-- 四包 `BUILD_ID=20261222T152707Z`、`BUILD_TIME=1797953227924`，仍为 Android Debug 测试证书 `c5446d7d…`。
+- 最新正式包（由 Actions 构建并发布）：`site/downloads/SuperReader-2.0.5.apk`，13,820,218 字节，SHA-256 `d1142c36e18bdb5df39f4f7c5b51548c715088f846c377d72d73a36204e74357`
+- 最新预览包（由 Actions 构建并发布）：`site/downloads/SuperReader-2.0.5-preview1.apk`，13,820,234 字节，SHA-256 `169ee05e514ca9a3dc5194ee9afb3528e3a82a8d7e2dd63d84df066b0478ab73`
+- 最新开发包由 Actions 同一 run 构建校验（dev 2.0.5-dev1 / 49，artifact 上传，不对外发布）；本地 `dist/` 保留 2.0.4 历史包。
+- 实验室版 0.1.0-lab16 (9016) 只在 Actions 运行单测，不构建/不上传 artifact、不发布。
+- 2.0.5 Actions run `51104550710` 的四 flavor 单测通过，构建 official / preview / dev Debug APK；official 与 preview 稳定测试签名证书 `c5446d7d…` 校验通过；release job 与 Pages deploy job 均成功。
 - 上一版 2.0.0 正式包仍在 `dist/`，SHA-256 `46977fc1…`，不得覆盖。
 
-### 2.2 本轮修复（D67，2026-12-22 深夜）
+### 2.2 自动测试与发布流水线（D68，2026-12-23）
+
+- `ci.yml` 升级为 `CI and Auto Release`：push/PR/手动均运行四 flavor JVM 单测、official/preview/dev Debug 构建与站点/脚本自测；main 推送与手动非 dry_run 会进入自动发布。
+- 版本检测由 `scripts/release-tools.mjs` 完成：只比较 `app/build.gradle` 与 `site/data/releases.json` 的 versionCode/versionName，版本递增才发布；无版本变化只测试不产生重复 Release。`workflow_dispatch` 可勾选 `dry_run` 只测试构建。
+- Actions 构建通过环境变量 `BUILD_ID` / `BUILD_TIME` 固定构建标识；Android job 输出给 release job，保证 APK 与站点清单一致。稳定测试签名由仓库 Secret `ANDROID_DEBUG_KEYSTORE_BASE64` 提供（已配置，不入库）；main 推送会用 apksigner 校验证书前缀 `c5446d7d`。
+- release job 下载 Actions 构建 APK，`scripts/release-tools.mjs prepare` 校验版本递增、复制 APK 到 `site/downloads/`、写大小/SHA-256、更新 `releases.json` latest/history、回写 `site/index.html` 版本/哈希/日期/文件名/文案、README 下载表和 CHANGELOG；发布说明优先取 CHANGELOG 对应版本小节，否则取自上一个 tag 以来的提交主题。
+- GitHub Release 用 `GITHUB_TOKEN` 自动创建/更新（tag `v<versionName>`）：正式版最新标记，预览版 prerelease；上传 APK 与 `SHA256SUMS.<channel>`。生成文件由 `github-actions[bot]` 提交回 main，随后同一工作流的 deploy-pages job 部署 GitHub Pages；bot 推送不会触发循环发布。
+- 端到端验证：仅提交源码版本递增与更新说明 `de7fca7`（2.0.5 / 2.0.5-preview1）后，run `51104550710` 的 android、site、release、deploy-pages 四个 job 全部成功；自动生成提交 `4f831ac`，Release `v2.0.5`（id `493138394`，latest，APK `SuperReader-2.0.5.apk` 13,820,218 B，SHA-256 `d1142c36…74357`）和 `v2.0.5-preview1`（id `493138509`，prerelease，APK 13,820,234 B，SHA-256 `169ee05e…8ab73`）均含 APK 与校验文件；官网、raw、Release 下载校验一致，自动构建 APK 的 versionName/versionCode、zipalign 与证书 `c5446d7d…` 已复核。
+- 无版本变更的 `f889b0e` run `51103798803` 验证 android/site/release 成功而 deploy-pages 跳过；即普通源码/文档提交只测试与构建，不重复发布。
+- 说明：GitHub Actions 承担公共仓库 JVM 单测、Debug 构建与发布检查，节省本地构建；真实 NFC/卡片、ADB 模拟器界面与生产签名仍以本地/真机为准；Qoder 镜像站仍需 Qoder Desktop 发布 `dist/qsite`。
+- 后续发版：修改源码并递增 `app/build.gradle` 版本后直接推送 main，无需本地出包或手改站点/Release；详见 `docs/AUTOMATED-RELEASE.md`。
+
+### 2.2.1 本轮修复（D67，2026-12-22 深夜）
 
 针对用户第三组反馈：
 
@@ -52,7 +64,7 @@
 - GitHub Actions：CI 增加 lab 单测；Pages 部署前通过 GitHub API 清理同一 run 的旧 `github-pages` artifact，修复重跑时重复 artifact 失败；公开仓库只保留 CI + Pages 工作流，不引入依赖私有签名 secret 的 tag 发布工作流；另移除依赖上游已删除 `tools` 包的 `android-actions/setup-android@v3`，改用 runner 自带 SDK 的 sdkmanager 安装 platform 35/build-tools 35；同步更新 UpdateCheckerTest 的 2.0.4 清单断言，并在公开 CI 没有 dist/qsite 时回退同源站内清单。
 - 验证：四个 flavor 各 **324 项 JVM 单测 / 0 失败 / 0 错误**；四包 clean 构建，ZIP 138=138、zipalign、apksigner 通过（Android Debug 测试证书 `c5446d7d…`）。用 SDK 自带 AVD `superreader`（重定向 `USERPROFILE`/`LOCALAPPDATA`/TEMP 到项目目录）安装并启动 2.0.4，首页 UI 层级与截图自审通过，无应用崩溃；模拟器无 NFC，不替代真卡验证。
 
-### 2.2.1 上一轮修复（D66，2026-12-22 晚）
+### 2.2.2 上一轮修复（D66，2026-12-22 晚）
 
 针对用户第二组真机体验反馈：
 
@@ -64,7 +76,7 @@
 
 四个 flavor 各 **320 项单元测试 / 0 失败 / 0 错误**。公开仓库 `f3ff17b` 已推送，GitHub Pages 经 workflow_dispatch 重新部署成功；Qoder 镜像站仍停在 2.0.1，待 Qoder 端发布。本轮改动尚待用户用 2.0.3 新包真机复测。
 
-### 2.2.2 上一轮修复（D65，2026-12-22）
+### 2.2.3 上一轮修复（D65，2026-12-22）
 
 依据用户 2026-12-18 的五份 lab11 真卡日志完成代码修复：
 
@@ -82,7 +94,7 @@
 | --- | --- | --- |
 | 官网（GitHub Pages） | https://superreader.828696.xyz | 仓库 `site/`，push 到公开仓库即自动部署 |
 | 公开仓库 | https://github.com/ZSOF-Rui/SuperReader | D67 起含完整原创源码、测试、公开数据、站点与文档 |
-| GitHub Release | `v2.0.4`（latest）、`v2.0.4-preview1`（prerelease）；历史保留 `v2.0.3` 等 | APK + `SHA256SUMS`，发布后四路复核 |
+| GitHub Release | `v2.0.5`（latest）、`v2.0.5-preview1`（prerelease）；历史保留 `v2.0.4` 等 | 由 Actions 自动上传 APK + `SHA256SUMS`，已实网复核 |
 | Qoder 镜像站 | https://superreader-update-ch09cuq83vg.qoder.website | 由 Qoder Sites 从 `dist/qsite` 发布 |
 
 更新清单：`site/data/releases.json`（LF）与 `dist/qsite/data/releases.json`（CRLF），两份内容等价，`stable`/`preview` 各带 latest + history；官网与镜像页面读取同一份字段。
@@ -141,19 +153,15 @@ export GRADLE_USER_HOME="$PWD/.gradle-home"
 - 站点检查：`node scripts/check-site.mjs`；镜像检查：`node scripts/check-qsite.mjs`（会校验 APK 存在、大小、ZIP 头、SHA-256，并拒绝 stale 文件）。
 - Windows 版：`powershell -ExecutionPolicy Bypass -File windows/build.ps1`；iOS 需要 macOS/Xcode，当前未编译。
 
-## 5. 发布流程（四渠道）
+## 5. 发布流程（GitHub Actions 自动发布）
 
-沿用 D60/D64 的固定顺序：
-
-1. **改代码 + 补测试**：先写失败用例，再修；四 flavor 测试全绿。
-2. **升版本**：`app/build.gradle` 四个 flavor 全部提升；`versionCode` 单调递增（lab 使用 9xxx 段）。
-3. **构建与校验**：clean → 四包 → badging/zipalign/apksigner → DEX 关键字符串确认。
-4. **更新站点与镜像**：`site/downloads/`、`dist/qsite/downloads/` 放入新 APK；改写两份 `releases.json`（latest + history，`updatedAt`/`buildId`/`builtAt`）；`site/index.html` 更新版本、哈希、说明；跑两个检查脚本。
-5. **公开仓库（分发仓库）**：把 `site/` 与 README/CHANGELOG/docs 同步到 `ZSOF-Rui/SuperReader`。注意：该仓库 blob 是 CRLF，本地写 LF 会造成整文件 diff；提交前统一转 CRLF。push 前 fetch/rebase，不 force。
-6. **GitHub Release**：用本机构建的 APK 通过 REST API 创建/更新 `v<version>` 与 `v<version>-previewN`，上传 APK + `SHA256SUMS`；`make_latest` 用字符串 `"true"`/`"false"`；上传前先查 release 是否已存在。GitHub 走代理 `127.0.0.1:7890`。
-7. **Qoder 镜像站（DSH 不能独立完成）**：在 Qoder Desktop 用 Sites MCP 发布 `dist/qsite`（描述文件 `.卡阅更新镜像.qoder.site`，`webDirectory: "dist/qsite"`，新 actionId，保留 projectId/siteId），确认 `published: true`。DSH 只负责准备好 `dist/qsite`，并由用户或 Qoder 会话执行发布。
-8. **四路复核**：官网、GitHub raw、Release 资产、镜像站分别下载正式与预览 APK，核对字节数与 SHA-256；核对三份清单版本一致；确认 `GET /releases/latest` 指向新正式版。
-9. **回写 HANDOFF**：新增 Dxx 记录（触发、修复、测试、构建指纹、站点、发布 ID、复核、边界），并更新 README 版本表。
+1. **改代码 + 补测试**：四 flavor 单测在本地或 Actions 均可运行；日常测试可直接推送/PR 让 Actions 承担。
+2. **升版本**：修改 `app/build.gradle` 的 official / preview（建议同时 dev / lab）`versionCode` 与 `versionName`；可在 `CHANGELOG.md` 写对应版本小节作为发布说明（可选）。
+3. **推送 main**：`.github/workflows/ci.yml`（CI and Auto Release）自动执行测试、构建、稳定签名校验、`scripts/release-tools.mjs` 版本检测与准备、GitHub Release 创建/上传、站点/README/CHANGELOG 回写，并由 bot 提交后再部署 Pages。
+4. **无版本递增**：工作流仍测试/构建但跳过发布、不产生重复 Release；`workflow_dispatch` 可勾选 `dry_run`。
+5. **签名 Secret**：仓库 Actions Secret `ANDROID_DEBUG_KEYSTORE_BASE64` 提供稳定 Android Debug 测试签名；main 推送校验证书 `c5446d7d…`，缺失或不匹配即失败，禁止把 keystore 提交进仓库。
+6. **复核**：查看 Actions 运行结果、`releases/latest`、官网 `data/releases.json`、`site/index.html`、APK 的大小/SHA-256/签名；Qoder 镜像站仍需 Qoder Desktop 发布准备好的 `dist/qsite`。
+7. **回写 HANDOFF**：在本文记录 Dxx 的触发、验证、构建指纹、Actions run id、Release id/tag、站点与下载校验与边界。
 
 ## 6. 文档与 Skill 地图（DSH 视角）
 
