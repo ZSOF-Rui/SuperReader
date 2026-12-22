@@ -1,11 +1,11 @@
 # 卡阅 iOS / Windows / Web 可行性评估
 
 - 评估日期：2026-10-31
-- 评估对象：卡阅 SuperReader Android 1.7.0 正式版、1.8.0-preview2 预览版、1.9.0-dev2 开发版
+- 评估对象：卡阅 SuperReader Android 1.6.0 正式版、1.7.0-preview1 预览版、1.8.0-dev1 开发版
 - 结论口径：只讨论“技术上能否读”，不代表已立项、已排期或承诺发布
 - 证据等级：**高** = 官方文档明确；**中** = 官方文档支持、需真机/真卡实测；**低** = 依赖授权、硬件或厂商条款，尚未核实
 
-> **2026-10-31 状态更新**：Windows 已统一正式版视觉并打包为 `1.1.0-preview2` / `1.1.0-dev1`（Java Swing + PC/SC，只读白名单；dev 另有 Android 手机桥接），站点下载区已提供无签名、未真卡验收的 `1.1.0-preview2-r2` 测试包。iOS 第一切片源码仍为 CoreNFC 护照 EF.COM（只读；本机无 macOS/Xcode，**未编译、未签名、未真机验证**）。Web 侧已确认完整读卡器不可行，并交付 NDEF 只读实验页 `site/lab/web-nfc.html`。实际交付状态见 [README](../README.md) 与 [CHANGELOG](../CHANGELOG.md)。
+> **2026-10-31 状态更新**：Windows 已统一正式版视觉并打包为 `1.1.0-preview2` / `1.1.0-dev1`（Java Swing + PC/SC，只读白名单；dev 另有 Android 手机桥接），站点下载区已提供无签名、未真卡验收的 `1.1.0-preview2-r2` 测试包。iOS 第一切片源码仍为 CoreNFC 护照 EF.COM（只读；本机无 macOS/Xcode，**未编译、未签名、未真机验证**）。Web 侧已确认完整读卡器不可行，并交付 NDEF 只读实验页 `site/lab/web-nfc.html`。实际交付状态见 `HANDOFF.md`。
 
 ## 0. 先给结论
 
@@ -74,7 +74,7 @@ Android 端按传输方式可以分成三类，这决定了跨平台映射：
 - 粗估：**3–4 人月**（1 名有 iOS/NFC 经验的开发者，不含 Apple 审核等待、真卡采购、法务与本地化）。其中护照 BAC/DG2 占比较大；若只做 Suica/八达通，范围会小一些。
 - 这是估算，不是报价；实际取决于团队是否已有 Swift、CoreNFC、ICAO 9303 经验。
 
-> 项目内部当前只完成“护照 EF.COM 公开目录”可行性切片（SwiftUI + CoreNFC，源码未公开），不包含 BAC/PACE/DG1/DG2；上述 3–4 人月对应完整护照读取，不是该切片的工作量。
+> 本仓库当前只实现“护照 EF.COM 公开目录”切片（SwiftUI + CoreNFC，见 `ios/`），不包含 BAC/PACE/DG1/DG2；上述 3–4 人月对应完整护照读取，不是本切片的工作量。
 
 ## 3. Windows 10 / 11
 
@@ -192,8 +192,8 @@ Android 端按传输方式可以分成三类，这决定了跨平台映射：
 - 不可以说：“iOS/Windows 版即将发布”“全卡种支持”“和 Android 完全一致”。
 - 不可以说：“网页版已支持交通卡/银行卡/护照”“浏览器可以直接读芯片 APDU”。
 - 当前状态（2026-10-31）：
-  - Windows：已有可运行预览包与免安装 ZIP，见 [README](../README.md)；**未接真实 PC/SC 读卡器、未做真实银行卡验收、无代码签名**。
-  - iOS：仅完成内部 CoreNFC 护照 EF.COM 可行性切片；源码未公开，**没有 IPA，未编译，未真机验证**。
+  - Windows：已有可运行预览切片、ZIP 与独立 JAR，见 `windows/README.md`；**未接真实 PC/SC 读卡器、未做真实银行卡验收、无代码签名**。
+  - iOS：已有 Xcode 工程、CoreNFC 护照 EF.COM 切片、TLV 单元测试与上架文档，见 `ios/README.md`；**没有 IPA，未编译，未真机验证**。
   - Web：已有 `site/lab/web-nfc.html` NDEF 只读实验页；桌面浏览器支持状态检测与模拟记录渲染已验证，**未用真实 NDEF 标签与 Android Chrome 实测**。
   - “iOS/Windows/Web 已有代码”不等于“已发布”或“已验收”；向用户宣传时必须保留这一区分。
 

@@ -8,6 +8,13 @@ desktop.ini
 node_modules/
 .tmp/
 .cache/
+.gradle/
+.gradle-home/
+.kotlin/
+.tools/
+tripreader-data-master/
+local.properties
+*.hprof
 
 # 编辑器
 .idea/

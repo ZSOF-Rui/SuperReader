@@ -190,7 +190,7 @@
     <header class="section-head">
       <p class="kicker">支持范围</p>
       <h2 id="cards-title">支持哪些卡片</h2>
-      <p>当前正式版 2.0.3 修复多标卡只显示主应用号码、首次贴卡等待偏长、双标卡重复回调，以及非交联消费与地铁进出站/公交线路码显示问题：合并交通卡按应用分别列出卡号/序列号（如八达通 FeliCa IDm、澳门通卡号）；启动预热站点/BIN 表、空白记录提前停止、命中后跳过无关探测并缩短 ISO-DEP 超时；ReaderMode 增加同标签冷却与二次轮询状态清理；商户终端与卡内线路码恢复显示在交易摘要。本轮仍只完成代码、合成回放与构建验证，待新包真卡复测；六张实验卡与两项实验证件也未完成真卡逐张验证。预览版 2.0.3-preview1 在此基础上继续保留手机读卡桥接与开发设置项。</p>
+      <p>当前正式版 2.0.4 的结果页首页新增“应用卡号”面板：交通联合卡号、澳门通卡号等副应用号码分开显示；八达通明确区分 FeliCa IDm 与卡面 8/9 位卡号，并支持把卡面卡号仅保存在本机并按 IDm 关联。启动阶段不再预热大型 BIN 表，只有真正识别银行卡应用后才加载；首连跳过旧澳门通回退探测，并保留空白记录提前停止、1.5 秒超时与重复回调冷却。完整源码已在 GitHub 开源；本轮完成四 flavor 单测、构建与模拟器首页冒烟，真卡行为待用户复测。</p>
     </header>
 
     <p class="table-hint">表格可左右滑动查看完整内容。</p>
@@ -253,8 +253,8 @@
     <div class="download-panel" data-channel="stable">
       <div class="download-main">
         <p class="channel-kicker">Android · 正式版</p>
-        <h3>卡阅 <span class="js-version">2.0.3</span></h3>
-        <p>本次修复多标卡号码展示、首次贴卡速度、双标卡重复回调、非交联消费商户/终端展示，以及地铁进出站与公交线路码显示；继续保留 AMEX 去重、北京Pass交联拓展钱包、八达通全国通续读、悠游卡 MIFARE 公开 Key B 与电子证件 BAC 修复。版本升到 2.0.3 (23)，仍只读、数据留在本机。本轮真机问题仅完成代码与合成回放验证，待用新包逐张复测。</p>
+        <h3>卡阅 <span class="js-version">2.0.4</span></h3>
+        <p>本次在结果页首页新增“应用卡号”，让主/副交通应用号码都直接可见；八达通把 FeliCa IDm 标为芯片识别码，并支持本机补录与按 IDm 关联真实卡面卡号（不上传）。启动时改为延迟加载大型 BIN 表，识别银行卡应用后再加载；首连减少无关回退探测。版本升到 2.0.4 (24)，四 flavor 各 324 项单测通过，模拟器首页冒烟通过，真卡表现待复测。</p>
         <dl class="download-meta">
           <div><dt>versionCode</dt><dd class="js-code">23</dd></div>
           <div><dt>包名</dt><dd><code class="js-package">com.superreader.app</code></dd></div>
@@ -263,10 +263,10 @@
           <div><dt>要求</dt><dd>Android 8.0+</dd></div>
         </dl>
         <div class="download-actions">
-          <a class="btn btn-primary js-download" href="downloads/SuperReader-2.0.3.apk" download>下载正式版 APK</a>
-          <button class="btn btn-quiet copy-sha" type="button" data-sha="ad62ed014111d0a1b5ffebbdcc78d21fdcae5913158485b03abbef6dd04c0da7">复制 SHA-256</button>
+          <a class="btn btn-primary js-download" href="downloads/SuperReader-2.0.4.apk" download>下载正式版 APK</a>
+          <button class="btn btn-quiet copy-sha" type="button" data-sha="a7b15208e585aa38ca0655bf4afb94243be53d2762d88146606f28f9657f52dc">复制 SHA-256</button>
         </div>
-        <p class="sha-line"><span>SHA-256</span><code class="js-sha">ad62ed014111d0a1b5ffebbdcc78d21fdcae5913158485b03abbef6dd04c0da7</code></p>
+        <p class="sha-line"><span>SHA-256</span><code class="js-sha">a7b15208e585aa38ca0655bf4afb94243be53d2762d88146606f28f9657f52dc</code></p>
       </div>
       <aside class="download-side">
         <h4>正式版须知</h4>
@@ -284,8 +284,8 @@
     <div class="download-panel is-preview" data-channel="preview">
       <div class="download-main">
         <p class="channel-kicker">Android · 预览版</p>
-        <h3>卡阅 <span class="js-version">2.0.3-preview1</span></h3>
-        <p>本次同步正式版的多标卡号码、首次贴卡速度、重复回调与非交联消费/进出站/公交线路码显示修复，并保留 AMEX 去重、北京Pass、八达通全国通与悠游卡/电子证件改动。版本升到 2.0.3-preview1 (43)；继续保留手机读卡桥接与开发设置项，仍只读、数据留在本机。以上修复待真卡复测。</p>
+        <h3>卡阅 <span class="js-version">2.0.4-preview1</span></h3>
+        <p>本次同步正式版的应用卡号首页面板、八达通卡面卡号本机补录与清晰区分 FeliCa IDm、启动阶段延迟加载 BIN 大表及首连探测精简。版本升到 2.0.4-preview1 (44)；继续保留手机读卡桥接与开发设置项，仍只读、数据留在本机，真卡表现待复测。</p>
         <dl class="download-meta">
           <div><dt>versionCode</dt><dd class="js-code">43</dd></div>
           <div><dt>包名</dt><dd><code class="js-package">com.superreader.app.preview</code></dd></div>
@@ -294,10 +294,10 @@
           <div><dt>要求</dt><dd>Android 8.0+</dd></div>
         </dl>
         <div class="download-actions">
-          <a class="btn btn-primary js-download" href="downloads/SuperReader-2.0.3-preview1.apk" download>下载预览版 APK</a>
-          <button class="btn btn-quiet copy-sha" type="button" data-sha="8f7dce582d34ca10570f595c5f9b8477963d379fe9046030f42cf3f0a4abe1af">复制 SHA-256</button>
+          <a class="btn btn-primary js-download" href="downloads/SuperReader-2.0.4-preview1.apk" download>下载预览版 APK</a>
+          <button class="btn btn-quiet copy-sha" type="button" data-sha="db22270f84015bb9a9f897bbb145f52e2bd8e48dfc2a8f1c5cfa769c9a7c5cd5">复制 SHA-256</button>
         </div>
-        <p class="sha-line"><span>SHA-256</span><code class="js-sha">8f7dce582d34ca10570f595c5f9b8477963d379fe9046030f42cf3f0a4abe1af</code></p>
+        <p class="sha-line"><span>SHA-256</span><code class="js-sha">db22270f84015bb9a9f897bbb145f52e2bd8e48dfc2a8f1c5cfa769c9a7c5cd5</code></p>
       </div>
       <aside class="download-side">
         <h4>预览版须知</h4>
@@ -350,11 +350,11 @@
       <div class="verify-body">
         <p>先把文件名与上方一致，再在文件所在目录运行对应命令。哈希应与页面显示的 64 位字符串完全一致。</p>
         <p><strong>Windows PowerShell</strong></p>
-        <pre><code>Get-FileHash .\SuperReader-2.0.3.apk -Algorithm SHA256
+        <pre><code>Get-FileHash .\SuperReader-2.0.4.apk -Algorithm SHA256
 Get-FileHash .\SuperReader-Windows-1.1.0-preview2-r2.zip -Algorithm SHA256</code></pre>
         <p><strong>macOS / Linux</strong></p>
-        <pre><code>shasum -a 256 SuperReader-2.0.3.apk</code></pre>
-        <p>预览版把文件名换成 <code>SuperReader-2.0.3-preview1.apk</code>。Android 包均为测试签名，Windows 包没有代码签名，均未上架应用商店。安装时系统可能提示“未知来源”或“未知发布者”，这是正常现象；请只从本页或项目 Release 下载。</p>
+        <pre><code>shasum -a 256 SuperReader-2.0.4.apk</code></pre>
+        <p>预览版把文件名换成 <code>SuperReader-2.0.4-preview1.apk</code>。Android 包均为测试签名，Windows 包没有代码签名，均未上架应用商店。安装时系统可能提示“未知来源”或“未知发布者”，这是正常现象；请只从本页或项目 Release 下载。</p>
       </div>
     </details>
   </div>
@@ -366,7 +366,7 @@ Get-FileHash .\SuperReader-Windows-1.1.0-preview2-r2.zip -Algorithm SHA256</code
       <p class="kicker">版本检查</p>
       <h2 id="update-title">检查是否有新版本</h2>
       <p>这是浏览器里的版本比较工具：读取本站的 <code>data/releases.json</code>，按所选通道的 versionCode 比较，不会上传你安装的版本。App 启动后会自动检查一次，也可以在「设置 → 检查更新」手动复查；检查会同时读取官网、GitHub 与镜像站的版本清单，只读取清单，不上传卡片数据。App 还会识别同版本号的新构建：版本号不变、安装包重新发布时也能提示一次。</p>
-      <p class="hint">在 App 的「设置 → 检查更新」里可以看到当前版本，例如 <code>2.0.3 (23)</code>，括号里的数字就是 versionCode。正式版与预览版包名不同，请选择对应通道再比较。</p>
+      <p class="hint">在 App 的「设置 → 检查更新」里可以看到当前版本，例如 <code>2.0.4 (24)</code>，括号里的数字就是 versionCode。正式版与预览版包名不同，请选择对应通道再比较。</p>
       <ul class="update-points">
         <li>版本清单是静态文件，官网、GitHub 与镜像站三处内容一致。</li>
         <li>比较在浏览器本地完成，不会写入服务器日志。</li>
@@ -386,9 +386,9 @@ Get-FileHash .\SuperReader-Windows-1.1.0-preview2-r2.zip -Algorithm SHA256</code
         <div class="field">
           <label for="current-code">当前 versionCode</label>
           <input id="current-code" name="currentCode" type="number" min="1" step="1" inputmode="numeric" value="19" required>
-<p class="field-hint">只填数字，例如 2.0.3 (23) 里的 23。</p>
+<p class="field-hint">只填数字，例如 2.0.4 (24) 里的 23。</p>
         </div>
-        <p class="channel-hint" id="channel-hint">正式版最新：2.0.3 (23) · 预览版最新：2.0.3-preview1 (43)</p>
+        <p class="channel-hint" id="channel-hint">正式版最新：2.0.4 (24) · 预览版最新：2.0.4-preview1 (44)</p>
         <button class="btn btn-primary btn-block" type="submit" id="update-submit">检查更新</button>
       </form>
       <div class="update-result" id="update-result" role="status" aria-live="polite">
@@ -404,7 +404,7 @@ Get-FileHash .\SuperReader-Windows-1.1.0-preview2-r2.zip -Algorithm SHA256</code
     <header class="section-head">
       <p class="kicker">开发进展</p>
       <h2 id="roadmap-title">正在测试的新东西</h2>
-      <p>正式版已更新到 <strong>2.0.3</strong>，集中修复多标卡只显示主应用号码、首次贴卡等待偏长、双标卡重复读取回调，以及非交联消费商户/终端与地铁进出站/公交线路码显示；此前 AMEX 去重、北京Pass交联拓展钱包、八达通全国通续读与悠游卡 MIFARE 修复继续保留。预览版 <strong>2.0.3-preview1</strong> 同步修复并保留手机读卡桥接与开发设置项；开发版 <strong>2.0.3-dev1</strong> 继续内部验证。本轮修改仅完成代码与合成回放验证，待新包真卡复核。</p>
+      <p>正式版已更新到 <strong>2.0.4</strong>，新增首页“应用卡号”面板、八达通卡面卡号本机补录并明确区分 FeliCa IDm；延迟加载大型 BIN 表、精简首连无关探测并保留 2.0.3 的交易显示修复。预览版 <strong>2.0.4-preview1</strong> 同步改动并保留手机读卡桥接；开发版 <strong>2.0.4-dev1</strong> 继续内部验证。完整原创源码已纳入公开仓库并完成多轮脱敏审查；四 flavor 单测与模拟器首页冒烟通过，真卡行为待用户复测。</p>
     </header>
 
     <div class="roadmap-grid">
@@ -412,20 +412,20 @@ Get-FileHash .\SuperReader-Windows-1.1.0-preview2-r2.zip -Algorithm SHA256</code
         <div class="roadmap-top"><span class="roadmap-no">01</span><span class="badge badge-internal">正式版已包含</span></div>
         <h3>读卡越久，交易记录越全</h3>
         <p>卡内通常只保留最近 30 条交易。卡阅在每次读卡后把新交易合并进本机账本，单卡最多留存 400 条；本次卡内读到的记录正常显示，早前留存但已滚出卡内的记录标「本机留存」。每笔交易还能加备注，备注只保存在本机，不写入卡片。</p>
-        <p class="tag-line"><span>2.0.3</span><span>单卡 400 条</span><span>本机备注</span></p>
+        <p class="tag-line"><span>2.0.4</span><span>单卡 400 条</span><span>本机备注</span></p>
         <a class="roadmap-link" href="#download">下载正式版 <span aria-hidden="true">→</span></a>
       </article>
 
       <article class="roadmap-card">
         <div class="roadmap-top"><span class="roadmap-no">02</span><span class="badge badge-internal">正式版已包含</span></div>
         <h3>六张实验卡，随正式版发布</h3>
-        <p>八达通、澳门通、悠游卡、T-money、Suica、EZ-Link 的读取代码已进入正式版 2.0.3。它们仍是实验读取：只读、不写卡，也没有在真实卡片上逐张验证，不承诺成功率。</p>
-        <p class="tag-line"><span>2.0.3</span><span>六张卡</span><span>待真卡核验</span></p>
+        <p>八达通、澳门通、悠游卡、T-money、Suica、EZ-Link 的读取代码已进入正式版 2.0.4。它们仍是实验读取：只读、不写卡，也没有在真实卡片上逐张验证，不承诺成功率。</p>
+        <p class="tag-line"><span>2.0.4</span><span>六张卡</span><span>待真卡核验</span></p>
         <a class="roadmap-link" href="#download">下载正式版 <span aria-hidden="true">→</span></a>
       </article>
     </div>
 
-    <p class="roadmap-note">开发版 <code>2.0.3-dev1</code> 与实验室版 <code>0.1.0-lab14</code> 仍只用于内部核验，不写入 <code>releases.json</code>；预览版 <code>2.0.3-preview1</code> 已加入版本清单，可在上方下载。六张实验卡与两项实验证件尚未完成真卡逐张验证，正式版与预览版都不会把它们写成“已支持”；站点表只覆盖有公开数据的城市，查不到时显示卡内编码与终端号，不猜线路名。</p>
+    <p class="roadmap-note">开发版 <code>2.0.4-dev1</code> 与实验室版 <code>0.1.0-lab15</code> 仍只用于内部核验，不写入 <code>releases.json</code>；预览版 <code>2.0.4-preview1</code> 已加入版本清单，可在上方下载。六张实验卡与两项实验证件尚未完成真卡逐张验证，正式版与预览版都不会把它们写成“已支持”；站点表只覆盖有公开数据的城市，查不到时显示卡内编码与终端号，不猜线路名。</p>
   </div>
 </section>
 
@@ -459,7 +459,7 @@ Get-FileHash .\SuperReader-Windows-1.1.0-preview2-r2.zip -Algorithm SHA256</code
       </details>
       <details>
         <summary>预览版和开发版有什么区别？</summary>
-        <p>正式版 2.0.3 修复了多标卡号码展示、首次贴卡速度、双标卡重复回调、非交联消费商户/终端与地铁进出站/公交线路码显示，并保留 AMEX 去重、北京Pass、八达通全国通、悠游卡与电子证件修复。预览版 2.0.3-preview1 继续保留手机读卡桥接与开发设置项，独立包名可与正式版共存。开发版 2.0.3-dev1 与实验室版 0.1.0-lab14 继续内部验证，不公开分发。本轮改动待真卡复测。</p>
+        <p>正式版 2.0.4 在结果页首页显示各应用卡号，八达通区分芯片 IDm 与真实卡面卡号并支持本机补录；同时延迟加载大型 BIN 表并精简首连探测。预览版 2.0.4-preview1 保留手机读卡桥接与开发设置项，开发版 2.0.4-dev1 与实验室版 0.1.0-lab15 继续内部验证。完整源码已开源并完成脱敏审查；本轮四 flavor 单测、构建与模拟器首页冒烟通过，真卡行为待复测。</p>
       </details>
       <details>
         <summary>卡里只有最近 30 条交易，以前的记录怎么办？</summary>

@@ -1,0 +1,156 @@
+bank_bins.tsv - offline bank BIN table bundled with the app
+Generated 2026-10-31. Fields: BIN prefix, bank name, type code, card type,
+card number length. Card product names and levels are not stored in this
+main table; they live in bank_products.tsv described in section 7.
+
+The table combines the sources below. Bank names, card types and prefixes
+were normalized, de-duplicated and, where needed, translated to Simplified
+Chinese. Data may lag behind current issuance and may be incomplete or
+misattributed; the card face remains authoritative.
+
+========================================================================
+1. bankcard 3.1.9 - https://github.com/caijf/bankcard
+   Used as the base mainland UnionPay table.
+========================================================================
+
+MIT License
+
+Copyright (c) 2019 caijf
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+========================================================================
+2. card-bin-db 1.0.2 - https://www.npmjs.com/package/card-bin-db
+   bindb/pst.csv and bindb/bincheck.csv
+   Used for mainland-issued foreign-scheme cards and Hong Kong, Macao and
+   Taiwan bank prefixes. The package describes its data as compiled from
+   BinCheck and PST.
+========================================================================
+
+MIT License
+
+Copyright (c) 2025 checkv4
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+========================================================================
+3. banks-db 0.23.0 - https://github.com/ramoona/banks-db
+   banks/cn and banks/tw JSON files: bank names and 6-digit prefixes.
+   Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
+   https://creativecommons.org/licenses/by/4.0/
+   Changes: extracted only bank name and prefix fields; converted names to
+   Simplified Chinese where a Traditional Chinese variant was supplied; merged
+   into the combined table. No endorsement by the original authors is implied.
+========================================================================
+
+========================================================================
+4. amosnothing/card_bin - https://github.com/amosnothing/card_bin
+   Public compilation of BIN prefixes and issuers. The repository stated no
+   explicit license at retrieval time (2026-10-30). Only factual BIN prefix,
+   issuer name and card-type rows were used in the main table. Product-name
+   rows from this source are bundled in bank_products.tsv (section 7) as an
+   experimental reference. Rows will be corrected or removed on request.
+========================================================================
+
+========================================================================
+5. Official issuer announcements
+   Public BIN ranges published by Bank of China, Industrial and Commercial
+   Bank of China, China Construction Bank and China Merchants Bank
+   (retrieved 2026-10-30), used to fill selected recent foreign-scheme and
+   co-branded card prefixes.
+========================================================================
+
+========================================================================
+6. Public card-community reports for Hong Kong debit cards
+   Prefix 543464 (Mastercard debit, World, Hong Kong) and 62245442
+   (UnionPay debit, Hong Kong) for Bank of Dongguan International were
+   reported by card-community sources in 2025: the encmasuta channel cited
+   the Mastercard issuer BIN list update of 2025-06-18 (issuer recorded
+   there as Bank of Dongguan Co., Ltd) and a DocOfCard cardholder report
+   listed both prefixes. Prefix 546099 (Mastercard debit) is reported for
+   China CITIC Bank International by public BIN lookup services.
+   They are included as reported facts, not verified against a physical
+   card or the bank's own publication. Treat them as lower-confidence rows;
+   correct or remove them if the bank or a cardholder provides different
+   data.
+========================================================================
+
+========================================================================
+7. Card product names and levels
+   app/src/main/assets/data/bank_products.tsv
+   app/src/experimental/assets/data/bank_products.tsv
+   Updated 2026-11-01. Fields: BIN prefix, bank name, card product name,
+   optional card level (for example gold, platinum or world card).
+   The main asset contains 294 rows for the three banks bundled with every
+   flavor (Bank of China, China Construction Bank, ICBC), including 26 level
+   entries. The experimental asset contains 1,215 rows covering 163 banks,
+   including 50 level entries, and overrides the main asset in the preview
+   and dev flavors. Product names and levels are compiled from
+   amosnothing/card_bin (no explicit license, see section 4), issuer
+   announcements (section 5) and the public Notion compilation (section 9).
+   They may be stale, misattributed, or refer to several products and are
+   for display reference only, not an authoritative statement of the issuer
+   or product.
+========================================================================
+
+========================================================================
+8. Global BIN fallback (preview and dev) -
+   app/src/experimental/assets/data/bank_bins_global.tsv
+   app/src/experimental/assets/data/bank_bins_global_meta.tsv
+   Generated 2026-10-31 from card-bin-db 1.0.2 bindb/bincheck.csv, the same
+   package and MIT license as section 2 (Copyright (c) 2025 checkv4). The
+   assets contain 131,926 six-digit BINs and 56,652 issuer metadata records.
+   Mainland China, Hong Kong, Macao and Taiwan entries were excluded, as were
+   non-bank/processor rows and BINs already present in the curated table. The
+   fallback is used only for cards outside the curated table; the curated
+   result always wins. Data may be stale, incomplete or misattributed. The
+   preview and dev flavors package these assets; the stable flavor does not.
+========================================================================
+
+========================================================================
+9. Public debit-card compilation (cross-check only) -
+   https://faint-store-ef0.notion.site/231bd9fa-7ac18093b18ccbc035740193
+   A public page titled "可能是全网最全的国内国际借记卡分析" listing
+   foreign-currency debit cards issued by mainland banks together with their
+   BIN prefixes, product names and card levels. The page states no license.
+   Only factual BIN prefix, issuer name, debit-card type, product name and
+   card level were used to verify or fill rows in bank_bins.tsv and
+   bank_products.tsv. No page text, images or other descriptions are stored
+   in the app. Rows will be corrected or removed on request.
+========================================================================
+
+All BIN data is bundled offline and used only for local display. No cardholder
+data, keys or account data is included. The app never sends card numbers
+anywhere.

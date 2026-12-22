@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+gradlew text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+*.apk binary
+*.zip binary
+*.jar binary
+*.aar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.mp4 binary
+*.pdf binary

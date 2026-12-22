@@ -1,0 +1,135 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+def buildInstant = java.time.Instant.now()
+def buildId = java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'")
+    .withZone(java.time.ZoneOffset.UTC)
+    .format(buildInstant)
+def buildEpoch = buildInstant.toEpochMilli()
+
+android {
+    namespace 'com.superreader.app'
+    compileSdk 35
+
+    defaultConfig {
+        minSdk 26
+        targetSdk 35
+        // 版本号不改时，用构建标识区分同版本的重新发布。
+        buildConfigField "String", "BUILD_ID", "\"${buildId}\""
+        buildConfigField "long", "BUILD_TIME", "${buildEpoch}L"
+    }
+
+    flavorDimensions += "channel"
+    productFlavors {
+        official {
+            dimension "channel"
+            applicationId "com.superreader.app"
+            versionCode 24
+            versionName "2.0.4"
+            buildConfigField "boolean", "PREVIEW", "true"
+            buildConfigField "boolean", "DEV", "false"
+            buildConfigField "boolean", "LAB", "false"
+            buildConfigField "boolean", "EXPERIMENTAL", "true"
+            buildConfigField "String", "EDITION", '"stable"'
+            buildConfigField "String", "UPDATE_CHANNEL", '"stable"'
+            resValue "string", "app_name", "卡阅"
+        }
+        preview {
+            dimension "channel"
+            applicationId "com.superreader.app.preview"
+            versionCode 44
+            versionName "2.0.4-preview1"
+            buildConfigField "boolean", "PREVIEW", "true"
+            buildConfigField "boolean", "DEV", "true"
+            buildConfigField "boolean", "LAB", "false"
+            buildConfigField "boolean", "EXPERIMENTAL", "true"
+            buildConfigField "String", "EDITION", '"preview"'
+            buildConfigField "String", "UPDATE_CHANNEL", '"preview"'
+            resValue "string", "app_name", "卡阅预览版"
+        }
+        dev {
+            dimension "channel"
+            applicationId "com.superreader.app.dev"
+            versionCode 48
+            versionName "2.0.4-dev1"
+            buildConfigField "boolean", "PREVIEW", "true"
+            buildConfigField "boolean", "DEV", "true"
+            buildConfigField "boolean", "LAB", "false"
+            buildConfigField "boolean", "EXPERIMENTAL", "true"
+            buildConfigField "String", "EDITION", '"dev"'
+            buildConfigField "String", "UPDATE_CHANNEL", '"preview"'
+            resValue "string", "app_name", "卡阅开发版"
+        }
+        // 仅用于自己的卡的越界测试：可读尾块、可做一次性写入恢复测试。
+        // 独立包名与签名用途，不进入官网、镜像、GitHub Release 或更新清单。
+        lab {
+            dimension "channel"
+            applicationId "com.superreader.app.lab"
+            // 实验室版没有公开更新清单；用独立的高位版本段，避免启动检查把预览版误判为实验室更新。
+            versionCode 9015
+            versionName "0.1.0-lab15"
+            buildConfigField "boolean", "PREVIEW", "true"
+            buildConfigField "boolean", "DEV", "true"
+            buildConfigField "boolean", "LAB", "true"
+            buildConfigField "boolean", "EXPERIMENTAL", "true"
+            buildConfigField "String", "EDITION", '"lab"'
+            buildConfigField "String", "UPDATE_CHANNEL", '"preview"'
+            resValue "string", "app_name", "卡阅实验室"
+        }
+    }
+
+    sourceSets {
+        official.assets.srcDirs += 'src/experimental/assets'
+        preview.assets.srcDirs += 'src/experimental/assets'
+        dev.assets.srcDirs += 'src/experimental/assets'
+        lab.assets.srcDirs += 'src/experimental/assets'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    buildFeatures {
+        compose true
+        buildConfig true
+    }
+    packaging {
+        resources.excludes += ['/META-INF/{AL2.0,LGPL2.1}']
+    }
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+}
+
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2024.12.01')
+    implementation 'androidx.core:core-ktx:1.15.0'
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+    implementation 'androidx.activity:activity-compose:1.9.3'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-graphics'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-core'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
+    implementation(files('libs/jp2-android-1.0.0.aar'))
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation files('libs/json-20240303.jar')
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
+}

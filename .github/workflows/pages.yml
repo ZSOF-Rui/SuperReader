@@ -5,12 +5,12 @@ on:
     branches: [main]
     paths:
       - 'site/**'
-      - 'scripts/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: write
   pages: write
   id-token: write
 
@@ -39,6 +39,19 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+
+      - name: Remove stale github-pages artifacts from reruns
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          ids="$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name=="github-pages") | .id')"
+          for id in $ids; do
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id"
+          done
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3

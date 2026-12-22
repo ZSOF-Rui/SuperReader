@@ -2,6 +2,8 @@
 
 只读的 NFC 卡片信息工具。Android 版读取交通卡、PBOC / EMV 银行卡与 ICAO 电子证件；Windows 版通过 PC/SC 读卡器读取银行卡公开数据。读卡与解析都在本机完成，只有启动后自动检查一次或用户手动点击“检查更新”时，才通过 HTTPS 读取官网、GitHub 或镜像站的版本清单。
 
+自 2.0.4 起，本仓库公开完整原创源码：Android（Kotlin / Jetpack Compose）、Windows 桌面版、iOS 首切片、测试夹具、公开数据与站点。真实卡片/证件数据、用户日志、签名密钥与代理凭据不进入公开仓库。
+
 - 官网：[superreader.828696.xyz](https://superreader.828696.xyz/)
 - GitHub Pages 原始地址：[zsof-rui.github.io/SuperReader](https://zsof-rui.github.io/SuperReader/)（仓库已设置自定义域名，会跳转到官网域名）
 - 问题反馈：[Issues](https://github.com/ZSOF-Rui/SuperReader/issues)
@@ -13,19 +15,19 @@
 
 | 渠道 | 版本 | 包名 | 下载 |
 | --- | --- | --- | --- |
-| Android 正式版 | 2.0.3 (23) | `com.superreader.app` | [SuperReader-2.0.3.apk](site/downloads/SuperReader-2.0.3.apk) |
-| Android 预览版 | 2.0.3-preview1 (43) | `com.superreader.app.preview` | [SuperReader-2.0.3-preview1.apk](site/downloads/SuperReader-2.0.3-preview1.apk) |
+| Android 正式版 | 2.0.4 (24) | `com.superreader.app` | [SuperReader-2.0.4.apk](site/downloads/SuperReader-2.0.4.apk) |
+| Android 预览版 | 2.0.4-preview1 (44) | `com.superreader.app.preview` | [SuperReader-2.0.4-preview1.apk](site/downloads/SuperReader-2.0.4-preview1.apk) |
 | Windows 测试版 | 1.1.0-preview2 | 免安装 zip | [SuperReader-Windows-1.1.0-preview2-r2.zip](site/downloads/SuperReader-Windows-1.1.0-preview2-r2.zip) |
 
-安装前请核对 SHA-256；方法见 [docs/VERIFY-RELEASES.md](docs/VERIFY-RELEASES.md)。正式版与预览版包名不同，可以同时安装；开发版 2.0.3-dev1 (47) 不对外发布。官网、GitHub 与 Release 已上线 2.0.3；Qoder 镜像站仍待 Qoder 端发布准备好的镜像。
+安装前请核对 SHA-256；方法见 [docs/VERIFY-RELEASES.md](docs/VERIFY-RELEASES.md)。正式版与预览版包名不同，可以同时安装；开发版 2.0.4-dev1 (48) 不对外发布。Qoder 镜像站需由 Qoder 端发布 `dist/qsite` 中的镜像。
 
 ### Android 版本差异
 
 | 版本 | 内容 |
 | --- | --- |
-| 正式版 2.0.3 | 修复多标卡只显示主应用号码：合并交通卡按应用列出各自卡号/序列号（如八达通 FeliCa IDm、澳门通卡号）；首次贴卡启动预热数据表、连续空白记录提前停止、命中后跳过无关私有/海外探测、ISO-DEP 超时缩短为 1.5 秒；ReaderMode 对同标签增加 600ms 冷却并在双标卡 NFC-F 二次轮询时放行，避免重复回调循环；非交联消费在交易摘要显示商户/终端（澳门通、T-money、Suica、悠游卡、PBOC 日志），地铁合并行程在站点未解析时仍保留“进站 → 出站”，公交恢复显示卡内线路码。随包站点表 26,473 行已覆盖上游 34 个 TU/5 个 CU 城市及上海/大连/太原公交表。以上改动待新包真卡复测；上一轮 AMEX、北京Pass、八达通全国通、悠游卡与电子证件修复保留。 |
-| 预览版 2.0.3-preview1 | 同步正式版的多标卡号码、贴卡等待、重复回调、非交联消费与地铁/公交显示修复；继续保留手机读卡桥接与开发设置项。以上改动待新包真卡复测。 |
-| 开发版 2.0.3-dev1 | 与预览版同源，用于内部核验；不对外发布 |
+| 正式版 2.0.4 | 结果页首页新增“应用卡号”面板，分开列出交通联合卡号、澳门通卡号、八达通 FeliCa IDm 等；八达通明确区分芯片识别码与卡面 8/9 位号码，并支持将卡面号码仅保存在本机、按 IDm 关联后直接显示。首连优化：启动只后台预热站点表，大型 BIN 表延迟到确实识别出银行卡应用与卡号后再加载；已读取银行卡或交通卡后跳过无关 AID 盲扫与旧澳门通回退探测。保留 2.0.3 的多标合并、去重、交易摘要与公交/地铁显示修复。完整源码开源并修复 GitHub Pages 重复 artifact 问题。 |
+| 预览版 2.0.4-preview1 | 同步正式版的应用卡号、八达通卡号本机补录与首连/启动优化；继续保留手机读卡桥接与开发设置项。 |
+| 开发版 2.0.4-dev1 | 与预览版同源，用于内部核验；不对外发布 |
 
 ## 界面预览
 
@@ -64,17 +66,40 @@
 
 ## 仓库内容
 
-这个仓库只发布**站点、文档、参考资料索引和安装包**，不包含 Android / Windows / iOS 的核心源码。
+本仓库公开完整原创源码、测试、公开数据、站点与文档：
 
 ```
+app/                  Android 主工程（Kotlin + Jetpack Compose）与 JVM 单测
+windows/              Windows PC/SC 桌面版源码
+ios/                  iOS CoreNFC 首切片
+promo/                宣传视频 Remotion 源码与演示素材
 site/                 官网、下载页、版本清单、Web NFC 实验页
-docs/                 平台可行性、更新检查、安装包校验
+docs/                 架构、平台可行性、模拟器、更新检查、数据来源与历史交接
 references/           公开协议与开源项目索引（仅链接与说明）
-scripts/               站点与镜像产物的链接、清单和安装包完整性检查
-.github/workflows/    GitHub Pages 与站点检查
+scripts/              站点/镜像检查与模拟器启动脚本
+.github/workflows/    CI（Android 单测、构建、站点检查）与 GitHub Pages 部署
 ```
 
-核心源码、签名密钥、真实卡片数据、第三方 APK、规范 PDF 与含第三方角色的宣传素材**不在本仓库**。完整边界见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+签名密钥、keystore、真实卡片/证件数据、用户日志、代理凭据、第三方 APK、规范 PDF 与含第三方角色的宣传素材不在本仓库。完整边界见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 构建与测试
+
+Android 源码需要 JDK 17、Android SDK 35、build-tools 35.0.0 与 Gradle 8.9（或 wrapper）。Windows 版见 `windows/build.ps1`；iOS 需要 macOS / Xcode。
+
+```bash
+./gradlew :app:testOfficialDebugUnitTest \
+          :app:testPreviewDebugUnitTest \
+          :app:testDevDebugUnitTest \
+          :app:testLabDebugUnitTest
+
+./gradlew :app:assembleOfficialDebug \
+          :app:assemblePreviewDebug \
+          :app:assembleDevDebug
+
+node scripts/check-site.mjs
+```
+
+Debug APK 使用测试签名，适合侧载与开发验证，不是生产签名。正式发布前请配置自己的生产签名；不要提交 keystore 或签名口令。
 
 ## 本地预览
 
@@ -103,8 +128,8 @@ node scripts/check-site.mjs
 
 ## 数据与许可
 
-- 站点源码、文档、参考资料索引与脚本：MIT，见 [LICENSE](LICENSE)。
-- `site/downloads/` 下的 APK / ZIP 与未公开的应用源码：专有，见 [APP-LICENSE.md](APP-LICENSE.md)。
+- 原创 Android / Windows / iOS 源码、测试、文档、脚本与站点：MIT，见 [LICENSE](LICENSE) 与 [APP-LICENSE.md](APP-LICENSE.md)。
+- `site/downloads/` 下的测试签名 APK / ZIP：原创部分适用 MIT；第三方组件继续适用各自许可。
 - 第三方库、公开数据与协议来源：见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md)。
 - 城市、卡种与站点数据参考读卡识途公开的 `tripreader-data`（CC BY 4.0）；BIN 数据来自 `bankcard`、`card-bin-db`、`banks-db` 等公开整理。数据可能过期、缺行或误标，不构成权威结论。
 
@@ -117,7 +142,7 @@ node scripts/check-site.mjs
 
 ## 参与
 
-欢迎提交站点、文档、数据来源更正与 Bug 报告。核心源码不接受外部代码贡献；请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
+欢迎提交源码、测试、站点、文档、数据来源更正与 Bug 报告；请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
 
 ## 致谢
 
