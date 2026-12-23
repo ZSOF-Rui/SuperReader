@@ -29,17 +29,26 @@
 
 | flavor | 包名 | 版本 | 公开分发 |
 | --- | --- | --- | --- |
-| official | `com.superreader.app` | 2.0.5 (25) | 是 |
-| preview | `com.superreader.app.preview` | 2.0.5-preview1 (45) | 是（预览） |
-| dev | `com.superreader.app.dev` | 2.0.5-dev1 (49) | 否 |
-| lab | `com.superreader.app.lab` | 0.1.0-lab16 (9016) | **绝不** |
+| official | `com.superreader.app` | 2.0.6 (26) | 是 |
+| preview | `com.superreader.app.preview` | 2.0.6-preview1 (46) | 是（预览） |
+| dev | `com.superreader.app.dev` | 2.0.6-dev1 (50) | 否 |
+| lab | `com.superreader.app.lab` | 0.1.0-lab17 (9017) | **绝不** |
 
-- 最新正式包（由 Actions 构建并发布）：`site/downloads/SuperReader-2.0.5.apk`，13,820,218 字节，SHA-256 `d1142c36e18bdb5df39f4f7c5b51548c715088f846c377d72d73a36204e74357`
-- 最新预览包（由 Actions 构建并发布）：`site/downloads/SuperReader-2.0.5-preview1.apk`，13,820,234 字节，SHA-256 `169ee05e514ca9a3dc5194ee9afb3528e3a82a8d7e2dd63d84df066b0478ab73`
-- 最新开发包由 Actions 同一 run 构建校验（dev 2.0.5-dev1 / 49，artifact 上传，不对外发布）；本地 `dist/` 保留 2.0.4 历史包。
-- 实验室版 0.1.0-lab16 (9016) 只在 Actions 运行单测，不构建/不上传 artifact、不发布。
-- 2.0.5 Actions run `51104550710` 的四 flavor 单测通过，构建 official / preview / dev Debug APK；official 与 preview 稳定测试签名证书 `c5446d7d…` 校验通过；release job 与 Pages deploy job 均成功。
+- 最新正式包（由 Actions 构建并发布）：`site/downloads/SuperReader-2.0.6.apk`，13,820,218 字节，SHA-256 `ab17d608b3f34d0915d19824008273c0e21d5fc9e476fb3b7a60985bc0208a8a`
+- 最新预览包（由 Actions 构建并发布）：`site/downloads/SuperReader-2.0.6-preview1.apk`，13,820,234 字节，SHA-256 `880dfb48d39452b729df7270a569ddc8a2d8e7717f1741ac7530a85e32c84f42`
+- 最新开发包由 Actions 同一 run 构建校验（dev 2.0.6-dev1 / 50，artifact 上传，不对外发布）；本地 `dist/` 保留 2.0.4 历史包。
+- 实验室版 0.1.0-lab17 (9017) 只在 Actions 运行单测，不构建/不上传 artifact、不发布。
+- 2.0.6 Actions run `51259435611` 四 job 全部 success；自动构建的 2.0.6 / 2.0.6-preview1 已发布 Release 并更新官网，APK 版本/签名/哈希实网复核通过。
 - 上一版 2.0.0 正式包仍在 `dist/`，SHA-256 `46977fc1…`，不得覆盖。
+
+### 2.2 交通卡六类修复（D69，2026-12-23）
+
+- IIN/发卡地：`TransitDatabase` 为交通联合城市码增加同城别名（天津 1121、南京 3018、珠海 0755/7835、济宁 3000、深圳 5180、香港 9101、澳门 9102），并补入公开可核对的县级发卡地（长岭县、镇赉县、通榆县、扶余市）；TUnionReader 身份城市使用发卡城市表/县级发卡地，不再用最近乘车城市冒充发卡地。
+- 天府通：`LocalTransitReader` 在已命中交联后仍按 IIN 31047800/卡名定向读取天府通私有应用，读取本地钱包余额与 0x18/0x10/0x09 流水；读取 DF 1002 的次卡流水并写入 `TransactionInfo.countDelta`，列表以“次”显示充次/扣次而不混入人民币金额；读取历史/卡包/账本保留该字段。
+- 岭南通：在标准 TU/CU 探测前优先尝试 `PAY.APPY`（Case 4 Le=00 与旧短命令兼容），成功后再选 `PAY.TICL` 读取本地钱包与流水；双标卡同时保留交联与岭南通本地钱包。
+- CityUnion：余额命令兼容 P2=02/01 并跳过首字节状态位（`parseLocalWalletBalance`）；补齐 SFI 0x18/0x10/0x1A/0x06/0x19 读取；CU 交易方向按类型 02/06/09 判断，0x1A 异地消费不再被误当充值；TU+CU 双表卡保留两套钱包/流水。
+- 行程与城市：`mergeTrips` 对地铁进站/出站不再要求同站名/终端/线路，允许同一应用内按时间递进配对；合并严格按 `protocol` 隔离，避免 CU 记录被 TU 记录吞并；`parseFareRecord`/`parseJourneyRecord` 不再把发卡城市当无证据的实际用卡城市，0x18 流水仅依赖同终端 1E 旅程或终端城市证据。
+- 验证：四 flavor 全量单测通过（本地 324 + 本轮新增约 8 项）；仅提交源码版本递增 `d39870e` 触发 run `51259435611` 四 job 全成功，自动发布 `be76330`；Release `v2.0.6` id `494080839`（latest，APK SHA-256 `ab17d608…208a8a`）与 `v2.0.6-preview1` id `494080893`（prerelease，SHA-256 `880dfb48…84f42`）已实网下载核对；官网 2.0.6/2.0.6-preview1 与 GitHub raw 一致。参考 TrafArch（MPL-2.0 逻辑参考）与读卡识途/行旅录公开数据；真实卡片效果仍待用户逐张复测。
 
 ### 2.2 自动测试与发布流水线（D68，2026-12-23）
 
@@ -94,7 +103,7 @@
 | --- | --- | --- |
 | 官网（GitHub Pages） | https://superreader.828696.xyz | 仓库 `site/`，push 到公开仓库即自动部署 |
 | 公开仓库 | https://github.com/ZSOF-Rui/SuperReader | D67 起含完整原创源码、测试、公开数据、站点与文档 |
-| GitHub Release | `v2.0.5`（latest）、`v2.0.5-preview1`（prerelease）；历史保留 `v2.0.4` 等 | 由 Actions 自动上传 APK + `SHA256SUMS`，已实网复核 |
+| GitHub Release | `v2.0.6`（latest）、`v2.0.6-preview1`（prerelease）；历史保留 `v2.0.5` 等 | 由 Actions 自动上传 APK + `SHA256SUMS`，已实网复核 |
 | Qoder 镜像站 | https://superreader-update-ch09cuq83vg.qoder.website | 由 Qoder Sites 从 `dist/qsite` 发布 |
 
 更新清单：`site/data/releases.json`（LF）与 `dist/qsite/data/releases.json`（CRLF），两份内容等价，`stable`/`preview` 各带 latest + history；官网与镜像页面读取同一份字段。
