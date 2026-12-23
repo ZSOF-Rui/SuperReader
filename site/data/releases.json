@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T00:06:22+08:00",
+  "updatedAt": "2026-12-23T13:47:36+08:00",
   "name": "卡阅 SuperReader",
   "description": "Android NFC 只读卡片信息工具。应用启动后与手动“检查更新”时会通过 HTTPS 读取官网、GitHub 与镜像站的版本清单，不上传卡片数据。本清单包含正式版与预览版两个通道。",
   "channels": {
@@ -9,25 +9,47 @@
       "packageName": "com.superreader.app",
       "channelNote": "稳定功能，公开下载默认推荐；六张实验卡仍是实验状态。",
       "latest": {
-        "versionName": "2.0.5",
-        "versionCode": 25,
-        "releasedAt": "2026-12-23T00:06:22+08:00",
-        "file": "downloads/SuperReader-2.0.5.apk",
+        "versionName": "2.0.6",
+        "versionCode": 26,
+        "releasedAt": "2026-12-23T13:47:36+08:00",
+        "file": "downloads/SuperReader-2.0.6.apk",
         "sizeBytes": 13820218,
-        "sha256": "d1142c36e18bdb5df39f4f7c5b51548c715088f846c377d72d73a36204e74357",
+        "sha256": "ab17d608b3f34d0915d19824008273c0e21d5fc9e476fb3b7a60985bc0208a8a",
         "minSdk": 26,
         "minAndroid": "8.0",
         "experimental": true,
         "notes": [
-          "发布流程自动化验证：本次仅提交源码版本递增与更新说明，由 GitHub Actions 自动完成四个 flavor 单测、Debug APK 构建、稳定测试签名校验、GitHub Release 创建、APK 与 SHA-256 上传、站点清单/下载页/更新日志回写以及 GitHub Pages 部署。",
-          "Android 应用源码、读卡协议与界面功能与 2.0.4 保持一致，无新增权限或行为变更；仍为只读、离线解析、Android Debug 测试签名。",
-          "四个 flavor 版本同步升到 official 2.0.5 (25)、preview 2.0.5-preview1 (45)、dev 2.0.5-dev1 (49)、lab 0.1.0-lab16 (9016)。开发版与实验室版继续只在本机构建，不发布。",
+          "IIN 发卡归属：交通联合城市码支持同城别名（如天津 1121、南京 3018、深圳 5180、香港 9101、澳门 9102），并补入长岭、镇赉、通榆、扶余等公开县级市/县发卡地；卡面卡名仍按 IIN 最长前缀解析。",
+          "天府通：在交联/城市一卡通之外继续定向读取天府通本地私有钱包（余额、0x18/0x10/0x09 流水）与 DF 1002 次卡；次卡充次/扣次单独以“次”显示，不混入人民币金额。",
+          "岭南通：交联双标卡在标准 TU/CU 探测前优先尝试 PAY.APPY（兼容 Case 4 Le=00 与旧短命令），随后读取 PAY.TICL 本地钱包余额与流水，不再因已命中交联而跳过本地钱包。",
+          "城市一卡通 CityUnion：余额命令兼容 P2=02/01 并跳过首字节状态位；补齐 SFI 0x18/0x10/0x1A/0x06/0x19 读取，按记录类型区分本地/异地消费与充值；TU+CU 双表卡保留两套余额和两套流水。",
+          "行程与城市：地铁进站与出站不再要求同站/同终端/同线路，按同一应用与时间顺序合并；合并严格按协议隔离，TU 与 CU 记录不再互相吞并；发卡城市不再冒充公交实际用卡城市。",
+          "版本升到 official 2.0.6 (26)、preview 2.0.6-preview1 (46)、dev 2.0.6-dev1 (50)、lab 0.1.0-lab17 (9017)。参考 TrafArch（MPL-2.0 逻辑参考）与读卡识途公开数据及行旅录公开交通数据库；真实卡效果待用户逐张复测。",
           "本版本由 GitHub Actions 自动构建与发布（Android Debug 测试签名）；请核对 SHA-256。"
         ],
-        "buildId": "gha-51104550710-1",
-        "builtAt": 1797955582275
+        "buildId": "gha-51259435611-1",
+        "builtAt": 1798004856433
       },
       "history": [
+        {
+          "versionName": "2.0.5",
+          "versionCode": 25,
+          "releasedAt": "2026-12-23T00:06:22+08:00",
+          "file": "downloads/SuperReader-2.0.5.apk",
+          "sizeBytes": 13820218,
+          "sha256": "d1142c36e18bdb5df39f4f7c5b51548c715088f846c377d72d73a36204e74357",
+          "minSdk": 26,
+          "minAndroid": "8.0",
+          "experimental": true,
+          "notes": [
+            "发布流程自动化验证：本次仅提交源码版本递增与更新说明，由 GitHub Actions 自动完成四个 flavor 单测、Debug APK 构建、稳定测试签名校验、GitHub Release 创建、APK 与 SHA-256 上传、站点清单/下载页/更新日志回写以及 GitHub Pages 部署。",
+            "Android 应用源码、读卡协议与界面功能与 2.0.4 保持一致，无新增权限或行为变更；仍为只读、离线解析、Android Debug 测试签名。",
+            "四个 flavor 版本同步升到 official 2.0.5 (25)、preview 2.0.5-preview1 (45)、dev 2.0.5-dev1 (49)、lab 0.1.0-lab16 (9016)。开发版与实验室版继续只在本机构建，不发布。",
+            "本版本由 GitHub Actions 自动构建与发布（Android Debug 测试签名）；请核对 SHA-256。"
+          ],
+          "buildId": "gha-51104550710-1",
+          "builtAt": 1797955582275
+        },
         {
           "versionName": "2.0.4",
           "versionCode": 24,
@@ -278,25 +300,47 @@
       "packageName": "com.superreader.app.preview",
       "channelNote": "实验功能，独立包名，测试签名；请先看实验卡说明。",
       "latest": {
-        "versionName": "2.0.5-preview1",
-        "versionCode": 45,
-        "releasedAt": "2026-12-23T00:06:22+08:00",
-        "file": "downloads/SuperReader-2.0.5-preview1.apk",
+        "versionName": "2.0.6-preview1",
+        "versionCode": 46,
+        "releasedAt": "2026-12-23T13:47:36+08:00",
+        "file": "downloads/SuperReader-2.0.6-preview1.apk",
         "sizeBytes": 13820234,
-        "sha256": "169ee05e514ca9a3dc5194ee9afb3528e3a82a8d7e2dd63d84df066b0478ab73",
+        "sha256": "880dfb48d39452b729df7270a569ddc8a2d8e7717f1741ac7530a85e32c84f42",
         "minSdk": 26,
         "minAndroid": "8.0",
         "experimental": true,
         "notes": [
-          "发布流程自动化验证：本次仅提交源码版本递增与更新说明，由 GitHub Actions 自动完成四个 flavor 单测、Debug APK 构建、稳定测试签名校验、GitHub Release 创建、APK 与 SHA-256 上传、站点清单/下载页/更新日志回写以及 GitHub Pages 部署。",
-          "Android 应用源码、读卡协议与界面功能与 2.0.4 保持一致，无新增权限或行为变更；仍为只读、离线解析、Android Debug 测试签名。",
-          "四个 flavor 版本同步升到 official 2.0.5 (25)、preview 2.0.5-preview1 (45)、dev 2.0.5-dev1 (49)、lab 0.1.0-lab16 (9016)。开发版与实验室版继续只在本机构建，不发布。",
+          "IIN 发卡归属：交通联合城市码支持同城别名（如天津 1121、南京 3018、深圳 5180、香港 9101、澳门 9102），并补入长岭、镇赉、通榆、扶余等公开县级市/县发卡地；卡面卡名仍按 IIN 最长前缀解析。",
+          "天府通：在交联/城市一卡通之外继续定向读取天府通本地私有钱包（余额、0x18/0x10/0x09 流水）与 DF 1002 次卡；次卡充次/扣次单独以“次”显示，不混入人民币金额。",
+          "岭南通：交联双标卡在标准 TU/CU 探测前优先尝试 PAY.APPY（兼容 Case 4 Le=00 与旧短命令），随后读取 PAY.TICL 本地钱包余额与流水，不再因已命中交联而跳过本地钱包。",
+          "城市一卡通 CityUnion：余额命令兼容 P2=02/01 并跳过首字节状态位；补齐 SFI 0x18/0x10/0x1A/0x06/0x19 读取，按记录类型区分本地/异地消费与充值；TU+CU 双表卡保留两套余额和两套流水。",
+          "行程与城市：地铁进站与出站不再要求同站/同终端/同线路，按同一应用与时间顺序合并；合并严格按协议隔离，TU 与 CU 记录不再互相吞并；发卡城市不再冒充公交实际用卡城市。",
+          "版本升到 official 2.0.6 (26)、preview 2.0.6-preview1 (46)、dev 2.0.6-dev1 (50)、lab 0.1.0-lab17 (9017)。参考 TrafArch（MPL-2.0 逻辑参考）与读卡识途公开数据及行旅录公开交通数据库；真实卡效果待用户逐张复测。",
           "本版本由 GitHub Actions 自动构建与发布（Android Debug 测试签名）；请核对 SHA-256。"
         ],
-        "buildId": "gha-51104550710-1",
-        "builtAt": 1797955582275
+        "buildId": "gha-51259435611-1",
+        "builtAt": 1798004856433
       },
       "history": [
+        {
+          "versionName": "2.0.5-preview1",
+          "versionCode": 45,
+          "releasedAt": "2026-12-23T00:06:22+08:00",
+          "file": "downloads/SuperReader-2.0.5-preview1.apk",
+          "sizeBytes": 13820234,
+          "sha256": "169ee05e514ca9a3dc5194ee9afb3528e3a82a8d7e2dd63d84df066b0478ab73",
+          "minSdk": 26,
+          "minAndroid": "8.0",
+          "experimental": true,
+          "notes": [
+            "发布流程自动化验证：本次仅提交源码版本递增与更新说明，由 GitHub Actions 自动完成四个 flavor 单测、Debug APK 构建、稳定测试签名校验、GitHub Release 创建、APK 与 SHA-256 上传、站点清单/下载页/更新日志回写以及 GitHub Pages 部署。",
+            "Android 应用源码、读卡协议与界面功能与 2.0.4 保持一致，无新增权限或行为变更；仍为只读、离线解析、Android Debug 测试签名。",
+            "四个 flavor 版本同步升到 official 2.0.5 (25)、preview 2.0.5-preview1 (45)、dev 2.0.5-dev1 (49)、lab 0.1.0-lab16 (9016)。开发版与实验室版继续只在本机构建，不发布。",
+            "本版本由 GitHub Actions 自动构建与发布（Android Debug 测试签名）；请核对 SHA-256。"
+          ],
+          "buildId": "gha-51104550710-1",
+          "builtAt": 1797955582275
+        },
         {
           "versionName": "2.0.4-preview1",
           "versionCode": 44,
