@@ -433,7 +433,7 @@ fun TransactionListItem(
                     maxLines = 1,
                     softWrap = false
                 )
-                val balance = transaction.balanceAfterCents
+                val balance = if (transaction.countDelta == null) transaction.balanceAfterCents else null
                 if (balance != null) {
                     Spacer(Modifier.height(3.dp))
                     Text(
@@ -585,15 +585,24 @@ internal fun transactionRoute(transaction: TransactionInfo): String {
         .joinToString(" · ")
 }
 
-private fun amountText(transaction: TransactionInfo): String = when (transaction.direction) {
-    TransactionDirection.TOP_UP -> "+" + Hex.money(transaction.amountCents, transaction.currency)
-    TransactionDirection.SPEND ->
-        if (transaction.amountCents == 0L) Hex.money(0, transaction.currency)
-        else "−" + Hex.money(transaction.amountCents, transaction.currency)
-    TransactionDirection.ENTRY -> "进站"
-    TransactionDirection.EXIT -> "出站"
-    TransactionDirection.OTHER ->
-        if (transaction.amountCents > 0) Hex.money(transaction.amountCents, transaction.currency) else ""
+private fun amountText(transaction: TransactionInfo): String {
+    transaction.countDelta?.let { delta ->
+        return when (transaction.direction) {
+            TransactionDirection.TOP_UP -> "+${kotlin.math.abs(delta)} 次"
+            TransactionDirection.SPEND -> "−${kotlin.math.abs(delta)} 次"
+            else -> "${kotlin.math.abs(delta)} 次"
+        }
+    }
+    return when (transaction.direction) {
+        TransactionDirection.TOP_UP -> "+" + Hex.money(transaction.amountCents, transaction.currency)
+        TransactionDirection.SPEND ->
+            if (transaction.amountCents == 0L) Hex.money(0, transaction.currency)
+            else "−" + Hex.money(transaction.amountCents, transaction.currency)
+        TransactionDirection.ENTRY -> "进站"
+        TransactionDirection.EXIT -> "出站"
+        TransactionDirection.OTHER ->
+            if (transaction.amountCents > 0) Hex.money(transaction.amountCents, transaction.currency) else ""
+    }
 }
 
 @Composable

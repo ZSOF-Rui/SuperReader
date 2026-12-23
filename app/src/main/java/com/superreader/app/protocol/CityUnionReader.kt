@@ -19,14 +19,20 @@ class CityUnionReader(
         session.markTransit()
         session.addRaw(AID, CardProtocol.CITY_UNION, 0, 0, select.data, "FCI")
 
-        val info = channel.readBinary(0x15, 0, 0).takeIf { it.ok }?.data?.takeIf { it.isNotEmpty() }
+        val info = channel.readBinary(0x15, 0, 0x1E).takeIf { it.ok }
+            ?.data?.takeIf { it.isNotEmpty() }
+            ?: channel.readBinary(0x15, 0, 0).takeIf { it.ok }
+                ?.data?.takeIf { it.isNotEmpty() }
         if (info != null) session.addRaw(AID, CardProtocol.CITY_UNION, 0x15, 0, info, "发卡信息")
 
         var balance: Long? = null
-        val balanceResponse = channel.electronicWalletBalance()
+        var balanceResponse = channel.electronicWalletBalance(usage = 2)
+        if (!balanceResponse.ok) balanceResponse = channel.electronicWalletBalance(usage = 1)
         if (balanceResponse.ok) {
-            balance = TransitParsing.parseWalletBalance(balanceResponse.data)
-            session.addRaw(AID, CardProtocol.CITY_UNION, 0, 0, balanceResponse.data, "电子钱包余额")
+            balance = TransitParsing.parseLocalWalletBalance(balanceResponse.data)
+            if (balance != null) {
+                session.addRaw(AID, CardProtocol.CITY_UNION, 0, 0, balanceResponse.data, "电子钱包余额")
+            }
         }
 
         val issuer = info?.takeIf { it.size >= 2 }?.let { Hex.string(it.copyOfRange(0, 2)) }
@@ -107,7 +113,9 @@ class CityUnionReader(
         )
 
         val transactions = mutableListOf<TransactionInfo>()
-        for (sfi in listOf(0x18, 0x10, 0x1A)) {
+        // CJ/T 331：0x18/0x10/0x1A 为本地消费/充值；0x06/0x19 为异地消费通道。
+        // 0x1A 中也可能出现异地消费（类型 06/09），分类由记录类型决定而不是只看 SFI。
+        for (sfi in listOf(0x18, 0x10, 0x1A, 0x06, 0x19)) {
             readFareFile(sfi, cityCode, transactions)
         }
         transactions.forEach(session::addTransaction)
@@ -120,12 +128,23 @@ class CityUnionReader(
         var zeroStreak = 0
         for (record in 1..20) {
             if (channel.remainingMs() <= 0) break
-            val response = channel.readRecord(sfi, record, le = 0x17)
+            val response = channel.readRecord(sfi, record, le = if (sfi == 0x19) 0 else 0x17)
             if (!response.ok) break
             val data = response.data
             if (data.isEmpty()) break
-            session.addRaw(AID, CardProtocol.CITY_UNION, sfi, record, data, if (sfi == 0x1A) "充值记录" else "消费记录")
-            if (data.all { it.toInt() == 0 }) {
+            session.addRaw(
+                AID,
+                CardProtocol.CITY_UNION,
+                sfi,
+                record,
+                data,
+                when (sfi) {
+                    0x1A -> "充值记录"
+                    0x06, 0x19 -> "异地消费记录"
+                    else -> "消费记录"
+                }
+            )
+            if (data.all { it.toInt() == 0 } || data.all { it.toInt() == 0xFF }) {
                 zeroStreak++
                 if (zeroStreak >= 2) break
                 continue

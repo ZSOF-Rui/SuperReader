@@ -6,6 +6,8 @@ import com.superreader.app.model.CardField
 import com.superreader.app.model.CardIdentity
 import com.superreader.app.model.CardProtocol
 import com.superreader.app.model.TransactionInfo
+import com.superreader.app.model.TransactionDirection
+import com.superreader.app.model.TransactionMode
 import com.superreader.app.model.WalletInfo
 import com.superreader.app.model.statusFor
 
@@ -37,7 +39,8 @@ class LocalTransitReader(
     fun read(): Boolean {
         var matched: Profile? = null
         var fci = ByteArray(0)
-        for (candidate in PROFILES) {
+        val candidates = if (session.hasTransit) transitTargets() else PROFILES
+        for (candidate in candidates) {
             if (channel.remainingMs() <= 0) break
             val response = channel.selectDfName(
                 candidate.nameHex,
@@ -53,6 +56,28 @@ class LocalTransitReader(
         // 根文件回退只用于尚未识别出交通应用的卡，避免在 TU/CU 应用内误读。
         if (session.hasTransit) return false
         return readBeijingRoot()
+    }
+
+    /**
+     * 岭南通 PAY.APPY 必须是卡片首个被选中的目录；部分双标卡先选交联后
+     * 会锁住 PAY.TICL。因此在标准 TU/CU 扫描前只尝试一次 YCT1。
+     */
+    fun readLingnanEarly(): Boolean {
+        if (channel.remainingMs() <= 0) return false
+        val profile = PROFILES.firstOrNull { it.nameHex == YCT1 } ?: return false
+        val response = selectLingnanName(YCT1, "探测岭南通（PAY.APPY）")
+        if (!response.ok) return false
+        return readProfile(profile, response.data)
+    }
+
+    private fun selectLingnanName(nameHex: String, note: String): ApduResponse {
+        // 岭南通部分卡要求 Case 4（带 Le=00）选择 PAY.APPY/PAY.TICL；
+        // 先试带 Le 命令，失败再保留旧版短选择命令。
+        val name = Hex.bytes(nameHex)
+        val case4 = byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00, name.size.toByte()) + name + byteArrayOf(0x00)
+        val first = channel.transceiveRaw(case4, note)
+        if (first.ok) return first
+        return channel.selectDfName(nameHex, note)
     }
 
     // 旧版北京一卡通不按 DF 名称选择：先读根文件 0x04，识别 1000 前缀后选 1001。
@@ -82,12 +107,17 @@ class LocalTransitReader(
         val pan = BerTlv.first(tlv, 0x5A)?.let(Hex::bcdOrNull)
             ?.takeIf { it.length in 8..19 }
 
-        val info = infoOverride ?: channel.readBinary(
-            0x15,
-            0,
-            0xC0,
-            "读取${profile.title}发卡信息"
-        ).takeIf { it.ok }?.data?.takeIf { it.isNotEmpty() }
+        val info = infoOverride ?: run {
+            val first = if (profile.title == "天府通") {
+                channel.readBinary(0x15, 0, 0x1E, "读取${profile.title}发卡信息")
+            } else null
+            (first?.takeIf { it.ok } ?: channel.readBinary(
+                0x15,
+                0,
+                0xC0,
+                "读取${profile.title}发卡信息"
+            )).takeIf { it.ok }?.data?.takeIf { it.isNotEmpty() }
+        }
         if (info != null) {
             session.addRaw(
                 profile.nameHex,
@@ -101,7 +131,7 @@ class LocalTransitReader(
 
         var activeName = profile.nameHex
         if (profile.yct && profile.nameHex == YCT1) {
-            val yct2 = channel.selectDfName(YCT2, "切换岭南通 YCT2 应用")
+            val yct2 = selectLingnanName(YCT2, "切换岭南通 YCT2 应用")
             if (yct2.ok) {
                 activeName = YCT2
                 session.addRaw(YCT2, CardProtocol.LOCAL_TRANSIT, 0, 0, yct2.data, "YCT2 FCI")
@@ -118,7 +148,7 @@ class LocalTransitReader(
         )
         val balance = balanceResponse.takeIf { it.ok }?.let {
             session.addRaw(activeName, CardProtocol.LOCAL_TRANSIT, 0, 0, it.data, "电子钱包余额")
-            TransitParsing.parseWalletBalance(it.data)
+            TransitParsing.parseLocalWalletBalance(it.data)
         }
 
         val fields = mutableListOf<CardField>()
@@ -175,8 +205,19 @@ class LocalTransitReader(
             )
         )
 
-        if (profile.readTransactions) readRecords(profile, activeName)
-        return true
+        if (profile.readTransactions) {
+            when {
+                profile.title == "天府通" -> {
+                    // 天府通本地主钱包：地铁/公交/其他流水分别在 0x18/0x10/0x09；
+                    // 0x1A 是统计/附加区，不能把其普通记录一律当充值。
+                    readRecords(profile, activeName, intArrayOf(0x18, 0x10, 0x09), maxRecords = 31)
+                    readTianfuCountRecords()
+                }
+                profile.yct -> readRecords(profile, activeName, intArrayOf(0x18), maxRecords = 31)
+                else -> readRecords(profile, activeName)
+            }
+        }
+         return true
     }
 
     private fun cardNumber(profile: Profile, info: ByteArray?): String? {
@@ -207,10 +248,16 @@ class LocalTransitReader(
     private fun balanceCommandLabel(usage: Int): String =
         "BALANCE CHECK 80 5C 00 %02X 04".format(usage and 0x03)
 
-    private fun readRecords(profile: Profile, activeName: String) {
+    private fun readRecords(
+        profile: Profile,
+        activeName: String,
+        sfis: IntArray = intArrayOf(0x18, 0x1A),
+        maxRecords: Int = 10
+    ) {
         val transactions = mutableListOf<TransactionInfo>()
-        for (sfi in intArrayOf(0x18, 0x1A)) {
-            for (record in 1..10) {
+        for (sfi in sfis) {
+            var blankStreak = 0
+            for (record in 1..maxRecords) {
                 if (channel.remainingMs() <= 0) break
                 val response = channel.readRecord(
                     sfi,
@@ -219,7 +266,12 @@ class LocalTransitReader(
                     note = "读取${profile.title}交易记录 #$record"
                 )
                 if (!response.ok || response.data.isEmpty()) break
-                if (response.data.all { it.toInt() == 0 }) break
+                if (response.data.all { it.toInt() == 0 } || response.data.all { it.toInt() == 0xFF }) {
+                    blankStreak++
+                    if (blankStreak >= 2) break
+                    continue
+                }
+                blankStreak = 0
                 session.addRaw(
                     activeName,
                     CardProtocol.LOCAL_TRANSIT,
@@ -252,7 +304,91 @@ class LocalTransitReader(
         }
     }
 
+    /**
+     * 天府通次卡：主钱包之后 SELECT 1002，读取 DF 1002 下的次卡流水（0x18 地铁、0x09 公交）。
+     * 次卡记录第 5–8 字节是次数而不是金额，单独写入 countDelta，避免当成人民币。
+     */
+    private fun readTianfuCountRecords() {
+        val select = channel.selectFile("1002")
+        if (!select.ok) return
+        session.addRaw("1002", CardProtocol.LOCAL_TRANSIT, 0, 0, select.data, "天府通次卡目录 1002")
+        for (sfi in intArrayOf(0x18, 0x09)) {
+            var blankStreak = 0
+            for (record in 1..31) {
+                if (channel.remainingMs() <= 0) break
+                val response = channel.readRecord(
+                    sfi,
+                    record,
+                    le = 0x17,
+                    note = "读取天府通次卡流水 #$record"
+                )
+                if (!response.ok || response.data.isEmpty()) break
+                val data = response.data
+                if (data.size < 23) break
+                if (data.all { it.toInt() == 0 } || data.all { it.toInt() == 0xFF }) {
+                    blankStreak++
+                    if (blankStreak >= 2) break
+                    continue
+                }
+                blankStreak = 0
+                session.addRaw("1002", CardProtocol.LOCAL_TRANSIT, sfi, record, data, "次卡流水（原始）")
+                val type = data[9].toInt() and 0xFF
+                val credit = type == 0x02 || type == 0x12
+                val debit = type == 0x06 || type == 0x09
+                if (!credit && !debit) continue
+                val date = TransitParsing.formatDate(TransitParsing.bcd(data, 16, 20))
+                val time = TransitParsing.formatTime(TransitParsing.bcd(data, 20, 23))
+                if (date.isBlank() || time.isBlank()) continue
+                val count = Hex.long(data.copyOfRange(5, 9)).toInt().coerceIn(0, 100_000)
+                if (count == 0) continue
+                val terminal = TransitParsing.bcd(data, 10, 16).ifBlank {
+                    Hex.string(data.copyOfRange(10, 16))
+                }
+                session.addTransaction(
+                    TransactionInfo(
+                        id = "tft-count-$sfi-$record-$date$time",
+                        date = date,
+                        time = time,
+                        amountCents = 0,
+                        direction = if (credit) TransactionDirection.TOP_UP else TransactionDirection.SPEND,
+                        mode = TransactionMode.OTHER,
+                        title = if (credit) "次卡充次" else "次卡扣次",
+                        subtitle = "天府通次卡 · DF 1002 · 终端 $terminal",
+                        terminal = terminal,
+                        protocol = CardProtocol.LOCAL_TRANSIT,
+                        rawHex = Hex.string(data),
+                        countDelta = if (credit) count else -count
+                    )
+                )
+            }
+        }
+    }
+
+    private fun transitTargets(): List<Profile> = targetsFor(session)
+
     companion object {
+        private val LINGNAN_IINS = listOf("31048703", "31048709", "31048710", "31048724")
+
+        /** 已有交联/城市一卡通应用时，只对明确的地方联名卡继续探测私有本地钱包。 */
+        fun hasKnownDualTransitTarget(session: ReadSession): Boolean =
+            targetsFor(session).isNotEmpty()
+
+        private fun targetsFor(session: ReadSession): List<Profile> {
+            val identity = session.transitIdentity
+            val number = identity?.number.orEmpty().filter { it.isDigit() }
+            val labels = listOfNotNull(session.transitTitle, identity?.title, identity?.subtitle).joinToString(" ")
+            return when {
+                number.startsWith("31047800") || labels.contains("天府通") ->
+                    PROFILES.filter { it.title == "天府通" }
+                number.startsWith("31048704") || labels.contains("深圳通") ->
+                    PROFILES.filter { it.title == "深圳通" }
+                LINGNAN_IINS.any { number.startsWith(it) } ||
+                    listOf("岭南通", "羊城通", "五邑通", "广佛通").any { labels.contains(it) } ->
+                    PROFILES.filter { it.yct }
+                else -> emptyList()
+            }
+        }
+
         private const val YCT1 = "5041592E41505059"
         private const val YCT2 = "5041592E5449434C"
         private const val DEFAULT_NOTE =

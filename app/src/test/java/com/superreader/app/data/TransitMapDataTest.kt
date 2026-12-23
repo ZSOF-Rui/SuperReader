@@ -57,6 +57,16 @@ class TransitMapDataTest {
     }
 
     @Test
+    fun resolvesTianjinAliasAndCountyLevelIssuerPlaces() {
+        val db = TransitDatabase.load { name -> File("src/main/assets/$name").inputStream() }
+        assertEquals("天津", db.cityName("TU", "1121"))
+        assertEquals("南京", db.cityName("TU", "3018"))
+        assertEquals("长岭县", db.issuerPlace("3104894899999999999")?.name)
+        assertEquals("吉林省", db.issuerPlace("3104894899999999999")?.province)
+        assertEquals("天津", db.issuerPlace("3104910299999999999")?.name)
+    }
+
+    @Test
     fun importsMetroAndBusTablesWithRepresentativeRows() {
         val db = TransitDatabase.load { name -> File("src/main/assets/$name").inputStream() }
         val tableRows = rows("transit_map.csv").size - 1

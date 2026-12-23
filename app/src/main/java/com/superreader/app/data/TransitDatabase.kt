@@ -45,7 +45,10 @@ class TransitDatabase private constructor(
 
     fun city(protocolCode: String, code: String?): City? {
         if (code.isNullOrBlank()) return null
-        val key = normalizeCode(code)
+        val normalized = normalizeCode(code)
+        // 交通联合 0x17 城市码存在同城别名（如天津 1121、南京 3018），
+        // 不能直接拿别名去查只按标准城市码建立的目录。
+        val key = if (protocolCode == "TU") TU_CITY_ALIASES[normalized] ?: normalized else normalized
         return if (protocolCode == "CU") cuCities[key] ?: tuCities[key] else tuCities[key] ?: cuCities[key]
     }
 
@@ -71,6 +74,16 @@ class TransitDatabase private constructor(
             cardNames[digits.take(length)]?.let { return it }
         }
         return null
+    }
+
+    /**
+     * 读卡识途/交通联合公开号段中带县级市的发卡地补充。县级市没有单独的
+     * 标准城市码，不能用地级市表硬套，只在 IIN 明确命中时作为发卡地显示。
+     */
+    fun issuerPlace(cardNumber: String?): City? {
+        val digits = cardNumber?.filter { it.isDigit() } ?: return null
+        if (digits.length < 8) return null
+        return ISSUER_PLACES[digits.take(8)]
     }
 
     /**
@@ -210,6 +223,25 @@ class TransitDatabase private constructor(
     }
 
     companion object {
+        private val TU_CITY_ALIASES = mapOf(
+            "1121" to "1100", // 天津
+            "3018" to "3010", // 南京
+            "0755" to "5850", // 珠海
+            "7835" to "5850", // 珠海
+            "3000" to "4610", // 济宁
+            "5180" to "5840", // 深圳
+            "9101" to "0344", // 香港
+            "9102" to "0446"  // 澳门
+        )
+
+        private val ISSUER_PLACES = mapOf(
+            "31049102" to City("1100", "天津", "天津"),
+            "31048937" to City("", "吉林省", "镇赉县"),
+            "31048938" to City("", "吉林省", "通榆县"),
+            "31048947" to City("", "吉林省", "扶余市"),
+            "31048948" to City("", "吉林省", "长岭县")
+        )
+
         @Volatile
         private var instance: TransitDatabase? = null
 

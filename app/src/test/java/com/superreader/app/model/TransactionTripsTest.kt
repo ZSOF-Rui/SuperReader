@@ -123,4 +123,30 @@ class TransactionTripsTest {
         assertEquals(1, merged.size)
         assertEquals("进站 → 出站", merged.single().title)
     }
+
+    @Test
+    fun `metro entry pairs with exit even when line city and terminal differ`() {
+        val entry = transaction("entry", "08:02:00", TransactionDirection.ENTRY, "进站A")
+            .copy(mode = TransactionMode.METRO, line = "1号线", city = null, terminal = "gate-in")
+        val exit = transaction("exit", "08:35:00", TransactionDirection.EXIT, "出站B")
+            .copy(mode = TransactionMode.METRO, line = "2号线", city = null, terminal = "gate-out")
+
+        val merged = mergeTrips(listOf(entry, exit))
+
+        assertEquals(1, merged.size)
+        assertEquals("进站A → 出站B", merged.single().title)
+    }
+
+    @Test
+    fun `city union and t union records with same fare never collapse into one protocol`() {
+        val tu = transaction("tu", "08:30:00", TransactionDirection.SPEND, "人民广场", amount = 300)
+            .copy(protocol = CardProtocol.T_UNION)
+        val cu = transaction("cu", "08:30:00", TransactionDirection.SPEND, "人民广场", amount = 300)
+            .copy(protocol = CardProtocol.CITY_UNION)
+
+        val merged = mergeTrips(listOf(tu, cu))
+
+        assertEquals(2, merged.size)
+        assertEquals(setOf(CardProtocol.T_UNION, CardProtocol.CITY_UNION), merged.map { it.protocol }.toSet())
+    }
 }

@@ -325,6 +325,7 @@ private object ReportCodec {
         putNullable("rawHex", transaction.rawHex)
         putNullable("note", transaction.note)
         put("archived", transaction.archived)
+        put("countDelta", transaction.countDelta ?: JSONObject.NULL)
     }
 
     private fun decodeTransaction(json: JSONObject): TransactionInfo? {
@@ -352,7 +353,8 @@ private object ReportCodec {
                 .getOrDefault(CardProtocol.UNKNOWN),
             rawHex = json.stringOrNull("rawHex"),
             note = json.stringOrNull("note"),
-            archived = json.optBoolean("archived")
+            archived = json.optBoolean("archived"),
+            countDelta = if (json.has("countDelta") && !json.isNull("countDelta")) json.optInt("countDelta") else null
         )
     }
 

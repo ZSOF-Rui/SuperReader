@@ -40,6 +40,7 @@ fun mergeTrips(transactions: List<TransactionInfo>): List<TransactionInfo> {
     val entries = working
         .filter { it.direction == TransactionDirection.ENTRY }
         .sortedBy { it.sortKey }
+    val pairedTargetIds = mutableSetOf<String>()
     entries.forEach { entry ->
         val entryIndex = working.indexOfFirst { it === entry }
         if (entryIndex < 0) return@forEach
@@ -47,7 +48,8 @@ fun mergeTrips(transactions: List<TransactionInfo>): List<TransactionInfo> {
             .filter { index ->
                 val candidate = working[index]
                 candidate.direction != TransactionDirection.ENTRY &&
-                    sameRide(candidate, entry) &&
+                    candidate.id !in pairedTargetIds &&
+                    canPairEntry(candidate, entry) &&
                     withinSeconds(entry, candidate, ENTRY_TO_TRIP_SECONDS)
             }
             .sortedWith(
@@ -57,6 +59,7 @@ fun mergeTrips(transactions: List<TransactionInfo>): List<TransactionInfo> {
             .firstOrNull()
             ?: return@forEach
         working[targetIndex] = combineTrips(working[targetIndex], entry)
+        pairedTargetIds += working[targetIndex].id
         working.removeAt(entryIndex)
     }
 
@@ -86,6 +89,9 @@ private fun withinSeconds(a: TransactionInfo, b: TransactionInfo, limit: Int): B
 }
 
 private fun sameRide(a: TransactionInfo, b: TransactionInfo): Boolean {
+    // 同一张双表卡的 TU 与 CU 是两套独立应用，相同行程也不能互相吞并；
+    // 否则 CityUnion 的余额/流水虽然读到了，却会在合并列表里消失。
+    if (a.protocol != b.protocol) return false
     if (a.date.isNotBlank() && b.date.isNotBlank() && a.date != b.date) return false
     val terminal = normalized(a.terminal)
     val line = normalized(a.line)
@@ -96,6 +102,14 @@ private fun sameRide(a: TransactionInfo, b: TransactionInfo): Boolean {
     if (station.isNotBlank() && station == normalized(b.station)) return true
     if (a.amountCents > 0 && a.amountCents == b.amountCents) return true
     return city.isNotBlank() && city == normalized(b.city) && a.mode == b.mode
+}
+
+private fun canPairEntry(candidate: TransactionInfo, entry: TransactionInfo): Boolean {
+    if (candidate.protocol != entry.protocol) return false
+    // 地铁进出站不要求终端/线路/站名相同：进站闸机与出站闸机天然不同，
+    // 第一段进站往往没有可解析站名；同一应用内按时间先后的最近完整行程配对。
+    if (entry.mode == TransactionMode.METRO && candidate.mode == TransactionMode.METRO) return true
+    return sameRide(candidate, entry)
 }
 
 private fun combineTrips(base: TransactionInfo, extra: TransactionInfo): TransactionInfo {
@@ -130,7 +144,8 @@ private fun combineTrips(base: TransactionInfo, extra: TransactionInfo): Transac
         rawHex = base.rawHex ?: extra.rawHex,
         flags = (base.flags + extra.flags).distinct(),
         note = base.note?.takeIf { it.isNotBlank() } ?: extra.note,
-        archived = base.archived || extra.archived
+        archived = base.archived || extra.archived,
+        countDelta = base.countDelta ?: extra.countDelta
     )
 }
 

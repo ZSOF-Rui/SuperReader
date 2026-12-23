@@ -30,8 +30,8 @@ android {
         official {
             dimension "channel"
             applicationId "com.superreader.app"
-            versionCode 25
-            versionName "2.0.5"
+            versionCode 26
+            versionName "2.0.6"
             buildConfigField "boolean", "PREVIEW", "true"
             buildConfigField "boolean", "DEV", "false"
             buildConfigField "boolean", "LAB", "false"
@@ -43,8 +43,8 @@ android {
         preview {
             dimension "channel"
             applicationId "com.superreader.app.preview"
-            versionCode 45
-            versionName "2.0.5-preview1"
+            versionCode 46
+            versionName "2.0.6-preview1"
             buildConfigField "boolean", "PREVIEW", "true"
             buildConfigField "boolean", "DEV", "true"
             buildConfigField "boolean", "LAB", "false"
@@ -56,8 +56,8 @@ android {
         dev {
             dimension "channel"
             applicationId "com.superreader.app.dev"
-            versionCode 49
-            versionName "2.0.5-dev1"
+            versionCode 50
+            versionName "2.0.6-dev1"
             buildConfigField "boolean", "PREVIEW", "true"
             buildConfigField "boolean", "DEV", "true"
             buildConfigField "boolean", "LAB", "false"
@@ -72,8 +72,8 @@ android {
             dimension "channel"
             applicationId "com.superreader.app.lab"
             // 实验室版没有公开更新清单；用独立的高位版本段，避免启动检查把预览版误判为实验室更新。
-            versionCode 9016
-            versionName "0.1.0-lab16"
+            versionCode 9017
+            versionName "0.1.0-lab17"
             buildConfigField "boolean", "PREVIEW", "true"
             buildConfigField "boolean", "DEV", "true"
             buildConfigField "boolean", "LAB", "true"

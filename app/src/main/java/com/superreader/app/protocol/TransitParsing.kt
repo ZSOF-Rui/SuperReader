@@ -23,6 +23,18 @@ object TransitParsing {
         }
     }
 
+    /**
+     * 地方钱包（天府通、岭南通、CityUnion 的 80 5C 响应）首字节常是状态/预留，
+     * 后 3 字节才是金额。首字节不是符号位，不能直接按 32 位有符号数解释。
+     */
+    fun parseLocalWalletBalance(data: ByteArray): Long? {
+        if (data.size < 4) return null
+        val tail = data.copyOfRange(data.size - 3, data.size)
+        val unsigned = Hex.long(tail)
+        val signed = unsigned - 0x1000000L
+        return if (tail[0].toInt().and(0xFF) == 0xFF && signed > -100_000L) signed else unsigned
+    }
+
     fun emvBalance(value: ByteArray?, exponent: Int = 2): Long? {
         if (value == null) return null
         val raw = when (value.size) {
@@ -70,36 +82,51 @@ object TransitParsing {
         val time = formatTime(bcd(data, 20, 23))
         val rawHex = Hex.string(data)
         val standard = if (protocol == CardProtocol.T_UNION) "TU" else "CU"
-
+        val direction = when (protocol) {
+            CardProtocol.CITY_UNION -> when (type) {
+                0x02 -> TransactionDirection.TOP_UP
+                0x06, 0x09 -> TransactionDirection.SPEND
+                else -> return null
+            }
+            else -> when {
+                sfi == 0x1A || type == 0x02 || type == 0x12 -> TransactionDirection.TOP_UP
+                type == 0x06 || type == 0x09 -> TransactionDirection.SPEND
+                else -> TransactionDirection.OTHER
+            }
+        }
+        // CU 的 0x1A 可能是异地消费、0x06 可能是充值或异地消费，必须看记录类型；
+        // 不能只看 SFI 就把整份文件当充值或消费。
+        if (protocol == CardProtocol.CITY_UNION && (date.isBlank() || time.isBlank())) return null
+        val terminalCity = terminalBcd.take(4).takeIf { it.length == 4 && db?.isKnownCity(standard, it) == true }
         val recordCity = when (protocol) {
-            CardProtocol.CITY_UNION ->
-                terminalBcd.take(4).takeIf { it.length == 4 && db?.isKnownCity("CU", it) == true } ?: cardCityCode
-            else -> cardCityCode
-                ?: terminalBcd.take(4).takeIf { it.length == 4 && db?.isKnownCity("TU", it) == true }
+            CardProtocol.CITY_UNION -> terminalCity
+            else -> terminalCity ?: cardCityCode?.takeIf { db?.isKnownCity("TU", it) == true }
         }
         val journey = journeyByTerminal[terminal]
             ?.takeIf { it.protocol == CardProtocol.T_UNION }
             ?.takeIf { pairsWithJourney(it, date, time) }
-        val station = if (journey == null) {
+        val lookupCity = when (protocol) {
+            CardProtocol.CITY_UNION -> recordCity
+            else -> recordCity ?: cardCityCode?.takeIf { db?.isKnownCity("TU", it) == true }
+        }
+        val station = if (journey == null && lookupCity != null) {
             db?.resolveStation(
                 standard = standard,
-                cityCode = recordCity,
+                cityCode = lookupCity,
                 rawCandidates = listOf(terminalBcd, terminalHex),
                 terminal = terminal
             )
         } else null
-        val city = station?.city ?: journey?.city ?: db?.cityName(
-            if (protocol == CardProtocol.T_UNION) "TU" else "CU",
-            recordCity
-        )
+        // 乘车记录不能无条件使用发卡城市兜底：只有站点表明确命中，或充值记录可归属发卡地。
+        val city = station?.city ?: journey?.city ?: when {
+            direction == TransactionDirection.TOP_UP && recordCity != null ->
+                db?.cityName(standard, recordCity)
+            protocol == CardProtocol.CITY_UNION -> null
+            else -> null
+        }
         val line = station?.line ?: journey?.line
         val stationName = (station?.station ?: journey?.station)?.takeIf { it.isNotBlank() }
 
-        val direction = when {
-            sfi == 0x1A || type == 0x02 -> TransactionDirection.TOP_UP
-            type == 0x06 || type == 0x09 -> TransactionDirection.SPEND
-            else -> TransactionDirection.OTHER
-        }
         val kind = station?.type?.takeIf { it.isNotBlank() } ?: journeyKind(journey)
         val title = when {
             direction == TransactionDirection.TOP_UP -> "充值"
@@ -160,14 +187,16 @@ object TransitParsing {
         val recordCity = journeyUsageCity(data, db)
         // 乘车城市优先于发卡城市：外地刷卡时卡里的城市是发卡方，用它的线路表查
         // 本次乘车记录只会得到别的城市的线路名。
-        val cityCode = recordCity
+        val evidenceCity = recordCity
             ?: terminal.take(4).takeIf { db?.isKnownCity("TU", it) == true }
-            ?: cardCityCode
+        // 站点查询允许用发卡城市表作为最后尝试，但展示城市只采用记录证据或实际命中站点，
+        // 避免把“未写入乘车城市”的公交记录误标成发卡城市。
+        val lookupCity = evidenceCity ?: cardCityCode?.takeIf { db?.isKnownCity("TU", it) == true }
         val rawCode = Hex.string(data.copyOfRange(10, 17))
         val preferred = preferredTypesForSubtype(subtype)
         val station = db?.resolveStation(
             standard = "TU",
-            cityCode = cityCode,
+            cityCode = lookupCity,
             rawCandidates = listOf(rawCode, terminal),
             preferredTypes = preferred,
             codeField = rawCode,
@@ -214,7 +243,7 @@ object TransitParsing {
         val time = formatTime(timestamp.takeLast(6))
         val amount = Hex.long(data.copyOfRange(17, 21))
         val balance = Hex.long(data.copyOfRange(21, 25))
-        val city = db?.cityName("TU", cityCode) ?: station?.city
+        val city = station?.city ?: db?.cityName("TU", evidenceCity)
         val title = stationName ?: "$kind $action"
         val subtitle = listOfNotNull(
             lineName,

@@ -11,6 +11,8 @@ import org.junit.Test
 class LocalTransitReaderTest {
     private val selectYct1 = "00A40400085041592E41505059"
     private val selectYct2 = "00A40400085041592E5449434C"
+    private val selectYct1Le = "00A40400085041592E4150505900"
+    private val selectYct2Le = "00A40400085041592E5449434C00"
     private val selectSzt = "00A40400075041592E535A54"
     private val selectTft = "00A404000DD156000015B9ABB9B2D3A6D3C3"
     private val selectWhctc = "00A40400094150312E5748435443"
@@ -221,5 +223,101 @@ class LocalTransitReaderTest {
                     it.startsWith("00DA") || it.startsWith("80DA")
             }
         )
+    }
+
+    @Test
+    fun readsLingNanLocalWalletAlongsideTUnionOnDualCard() {
+        val tuInfoDual = Fixtures.tuInfo().copyOf().also {
+            Hex.bytes("00031048703123456789").copyInto(it, 10)
+        }
+        val transport = FakeCardTransport(
+            responses = mapOf(
+                selectYct1Le to yctFci,
+                selectYct2Le to yctFci,
+                "00B09500C0" to yctInfo,
+                "805C000204" to Hex.bytes("000003E8"),
+                "00B201C417" to yctRecord,
+                "00A4040008A00000063201010500" to
+                    Hex.bytes("6F0B8407A000000632010105"),
+                "00B0950000" to tuInfoDual,
+                "00B0970000" to Fixtures.tuManagement()
+            )
+        )
+        val report = CardReader(
+            transport,
+            Fixtures.database,
+            clock = { 1_780_000_000_000L },
+            experimental = true
+        ).read()
+
+        assertTrue(report.identity.protocols.contains(CardProtocol.LOCAL_TRANSIT))
+        assertTrue(report.identity.protocols.contains(CardProtocol.T_UNION))
+        assertTrue(report.wallets.any { it.label.contains("岭南通") && it.balanceCents == 1000L })
+        assertTrue(report.wallets.any { it.protocol == CardProtocol.T_UNION })
+        assertTrue(report.transactions.any { it.protocol == CardProtocol.LOCAL_TRANSIT })
+    }
+
+    @Test
+    fun readsTianfuLocalWalletAndCountCardOnTUnionDualCard() {
+        val transport = TianfuDualTransport()
+        val report = CardReader(
+            transport,
+            Fixtures.database,
+            clock = { 1_780_000_000_000L },
+            experimental = true
+        ).read()
+
+        assertTrue(report.identity.protocols.contains(CardProtocol.T_UNION))
+        assertTrue(report.identity.protocols.contains(CardProtocol.LOCAL_TRANSIT))
+        assertTrue(report.wallets.any { it.label == "天府通余额" && it.balanceCents == 1000L })
+        val localTransactions = report.transactions.filter { it.protocol == CardProtocol.LOCAL_TRANSIT }
+        assertTrue(localTransactions.any { it.title != "次卡扣次" && it.title != "次卡充次" && it.amountCents == 200L })
+        assertTrue(localTransactions.any { it.title == "次卡扣次" && it.countDelta == -1 })
+        assertTrue(localTransactions.any { it.title == "次卡充次" && it.countDelta == 2 })
+    }
+
+    private class TianfuDualTransport : CardTransport {
+        override val uidHex: String = "04A1B2C3D4E5F6"
+        override val tech: String = "IsoDep / NfcA"
+        override var timeoutMs: Int = 3000
+        private var connected = false
+        private var mode = ""
+
+        private fun ok(body: ByteArray): ByteArray = body + byteArrayOf(0x90.toByte(), 0x00)
+        private fun countRecord(type: Int, count: Int): ByteArray =
+            Hex.bytes("0001" + "000000" + "%08X".format(count) + "%02X".format(type) + "123456000000" + "20261020" + "083000")
+
+        override fun connect() { connected = true }
+        override fun close() { connected = false }
+        override fun transceive(command: ByteArray): ByteArray {
+            check(connected)
+            val hex = Hex.string(command)
+            return when {
+                hex == "00A4040008A00000063201010500" -> {
+                    mode = "TU"
+                    ok(Hex.bytes("6F0B8407A000000632010105"))
+                }
+                hex == "00B0950000" && mode == "TU" -> {
+                    val info = Fixtures.tuInfo().copyOf()
+                    Hex.bytes("00031047800123456789").copyInto(info, 10)
+                    ok(info)
+                }
+                hex == "00B0970000" && mode == "TU" -> ok(Fixtures.tuManagement())
+                hex == "805C000204" -> ok(Hex.bytes("000003E8"))
+                hex == "00A404000DD156000015B9ABB9B2D3A6D3C3" -> {
+                    mode = "TFT"
+                    ok(Hex.bytes("6F00"))
+                }
+                hex == "00B095001E" && mode == "TFT" -> ok(ByteArray(30))
+                hex == "00B201C417" && mode == "TFT" -> ok(Fixtures.cuSpend())
+                hex == "00A4000002100200" -> {
+                    mode = "COUNT"
+                    ok(Hex.bytes("6F00"))
+                }
+                hex == "00B201C417" && mode == "COUNT" -> ok(countRecord(0x06, 1))
+                hex == "00B2014C17" && mode == "COUNT" -> ok(countRecord(0x02, 2))
+                else -> byteArrayOf(0x6A, 0x82.toByte())
+            }
+        }
     }
 }

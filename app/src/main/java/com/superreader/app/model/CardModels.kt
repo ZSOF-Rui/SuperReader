@@ -151,7 +151,9 @@ data class TransactionInfo(
     val rawHex: String? = null,
     val flags: List<TransactionFlag> = emptyList(),
     val note: String? = null,
-    val archived: Boolean = false
+    val archived: Boolean = false,
+    /** 次卡充次/扣次的有符号次数；金额字段留空时用于展示次数。 */
+    val countDelta: Int? = null
 ) {
     val sortKey: String get() = date + time
     val hasFare: Boolean get() = direction == TransactionDirection.SPEND || direction == TransactionDirection.TOP_UP

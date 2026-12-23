@@ -193,6 +193,10 @@ class CardReader(
     ) {
         progress(ReadStage.IDENTIFYING, "识别卡内应用…")
         progress(ReadStage.READING_TRANSIT, "读取交通卡应用…")
+        if (experimental) {
+            // 岭南通双标卡 APPY 必须先选；失败仅多一条 SELECT，不影响后续 TU/CU。
+            LocalTransitReader(channel, session).readLingnanEarly()
+        }
         TUnionReader(channel, session).read()
         val campusClaimed = if (experimental) {
             progress(ReadStage.READING_TRANSIT, "探测校园卡扩展…")
@@ -223,6 +227,14 @@ class CardReader(
                 LocalTransitReader(channel, session).read()
                 progress(ReadStage.READING_TRANSIT, "尝试读取 Calypso 公开文件…")
                 CalypsoReader(channel, session).read()
+            } else if (session.hasTransit && !session.hasPayment &&
+                CardProtocol.LOCAL_TRANSIT !in session.transitIdentities &&
+                LocalTransitReader.hasKnownDualTransitTarget(session)
+            ) {
+                // 天府通、岭南通等全国通/联名卡同时有交联和私有本地钱包；
+                // 已命中交联后继续按 IIN/卡名定向读取本地钱包与天府通次卡。
+                progress(ReadStage.READING_TRANSIT, "读取联名卡本地钱包…")
+                LocalTransitReader(channel, session).read()
             }
         }
     }

@@ -289,6 +289,7 @@ class TransactionLedgerStore(
         put("balanceAfterCents", transaction.balanceAfterCents ?: JSONObject.NULL)
         put("protocol", transaction.protocol.name)
         put("flags", JSONArray(transaction.flags.map { it.name }))
+        put("countDelta", transaction.countDelta ?: JSONObject.NULL)
     }
 
     private fun decodeTransaction(json: JSONObject): TransactionInfo? {
@@ -315,7 +316,8 @@ class TransactionLedgerStore(
             protocol = runCatching { CardProtocol.valueOf(json.optString("protocol")) }
                 .getOrDefault(CardProtocol.UNKNOWN),
             flags = json.optJSONArray("flags").stringList()
-                .mapNotNull { name -> runCatching { TransactionFlag.valueOf(name) }.getOrNull() }
+                .mapNotNull { name -> runCatching { TransactionFlag.valueOf(name) }.getOrNull() },
+            countDelta = if (json.has("countDelta") && !json.isNull("countDelta")) json.optInt("countDelta") else null
         )
     }
 

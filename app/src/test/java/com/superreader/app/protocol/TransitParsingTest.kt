@@ -17,6 +17,46 @@ class TransitParsingTest {
     }
 
     @Test
+    fun readsCityUnionAndLocalWalletBalanceAfterStatusByte() {
+        assertEquals(1000L, TransitParsing.parseLocalWalletBalance(Hex.bytes("000003E8")) ?: -1L)
+        assertEquals(100L, TransitParsing.parseLocalWalletBalance(Hex.bytes("80000064")) ?: -1L)
+        assertEquals(-100L, TransitParsing.parseLocalWalletBalance(Hex.bytes("00FFFF9C")) ?: 1L)
+        assertNull(TransitParsing.parseLocalWalletBalance(Hex.bytes("0030")))
+    }
+
+    @Test
+    fun cityUnionForeignConsumptionInSfi1AStaysSpendAndDoesNotUseIssuerCityFallback() {
+        // 类型 06（消费）即使在 0x1A 文件里也是消费，不能因为 SFI 当成充值。
+        val spend = Fixtures.cuSpend().copyOf().also {
+            it[10] = 0x99.toByte(); it[11] = 0x99.toByte()
+        }
+        val txn = TransitParsing.parseFareRecord(
+            data = spend,
+            protocol = CardProtocol.CITY_UNION,
+            sfi = 0x1A,
+            index = 1,
+            cardCityCode = "2000",
+            db = Fixtures.database
+        )!!
+        assertEquals(TransactionDirection.SPEND, txn.direction)
+        assertNull("发卡城市不能冒充实际用卡城市", txn.city)
+
+        val tuFareUnknown = Fixtures.tuFare().copyOf().also {
+            "999900000001".chunked(2).forEachIndexed { i, hex -> it[10 + i] = hex.toInt(16).toByte() }
+        }
+        val tu = TransitParsing.parseFareRecord(
+            data = tuFareUnknown,
+            protocol = CardProtocol.T_UNION,
+            sfi = 0x18,
+            index = 1,
+            cardCityCode = "2900",
+            db = Fixtures.database
+        )!!
+        assertEquals(TransactionDirection.SPEND, tu.direction)
+        assertNull("公交无实际城市证据时不能显示发卡城市", tu.city)
+    }
+
+    @Test
     fun readsEmvBalance() {
         assertEquals(10000L, TransitParsing.emvBalance(Hex.bytes("000000010000")))
         assertEquals(300L, TransitParsing.emvBalance(Hex.bytes("0000012C")))

@@ -90,7 +90,9 @@ class TUnionReader(
             )?.let { journeys += it }
         }
 
-        val fareCityCode = managementCity ?: latestTravelCity.takeIf { it.isNotBlank() }
+        // 0x18 本身没有乘车城市字段；只能依靠同终端 1E 旅程或终端城市前缀，
+        // 0x17 发卡城市及“最近一次乘车城市”都不能当成这笔消费的实际城市。
+        val fareCityCode: String? = null
         // 18 消费记录里没有线路站点字段，只有同一台终端、同一时间的 1E 旅程记录能给出来，
         // 所以按终端号建索引；进站记录不算，它对应的是另一台闸机。
         val journeysByTerminal = journeys
@@ -137,10 +139,6 @@ class TUnionReader(
         // 0x15 发卡信息前 4 字节是 8 位发卡机构 BCD，之后是应用类型/版本与序列号；
         // 早期实现取 8 字节会把后面填充的 FF 一并显示成发卡机构。
         val issuerHex = info?.takeIf { it.size >= 4 }?.let { Hex.string(it.copyOfRange(0, 4)) }
-        val cityCode = managementCity
-            ?: latestTravelCity.takeIf { it.isNotBlank() }
-        val city = session.db?.cityName("TU", cityCode)
-        val province = session.db?.provinceName("TU", cityCode)
         val sequence = info?.takeIf { it.size >= 20 }?.let { infoValue(it, 10, 20) }
         val number = sequence?.let { seq ->
             val bcd = Hex.bcd(seq)
@@ -150,6 +148,10 @@ class TUnionReader(
             }
         }
         val name = session.db?.cardName(number)
+        val issuerCity = session.db?.city("TU", managementCity)
+            ?: session.db?.issuerPlace(number)
+        val city = issuerCity?.name
+        val province = issuerCity?.province
         val validFrom = info?.takeIf { it.size >= 24 }?.let { infoValue(it, 20, 24) }?.let(Hex::bcd)
             ?.takeIf { it.length == 8 }?.let(TransitParsing::formatDate)
         val validTo = info?.takeIf { it.size >= 28 }?.let { infoValue(it, 24, 28) }?.let(Hex::bcd)
@@ -163,7 +165,7 @@ class TUnionReader(
 
         val fields = mutableListOf<CardField>()
         session.addFieldIfValue(fields, "发卡机构标识", issuerHex, mono = true)
-        session.addFieldIfValue(fields, "城市代码", cityCode, mono = true)
+        session.addFieldIfValue(fields, "城市代码", managementCity, mono = true)
         session.addFieldIfValue(fields, "省级代码", provinceCode, mono = true)
         session.addFieldIfValue(fields, "国际代码", countryCode, mono = true)
         session.addFieldIfValue(fields, "互通卡种", interop?.takeIf { it != "0000" }, mono = true)
@@ -186,7 +188,7 @@ class TUnionReader(
         fields += CardField("芯片应用", "交通联合 · 电子钱包 EP")
 
         epCardName = name
-        epCityCode = cityCode
+        epCityCode = managementCity
         if (extensionRecords > 0) {
             session.warnOnce("卡内发现 $extensionRecords 条行业扩展记录（0x1A），格式由发卡方定义，已保留原始数据")
         }

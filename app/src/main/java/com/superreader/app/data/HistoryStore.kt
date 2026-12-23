@@ -239,6 +239,7 @@ class HistoryStore(context: Context) {
         put("protocol", transaction.protocol.name)
         putNullable("note", transaction.note)
         put("archived", transaction.archived)
+        put("countDelta", transaction.countDelta ?: JSONObject.NULL)
     }
 
     private fun decodeEntry(json: JSONObject): HistoryEntry? {
@@ -337,7 +338,8 @@ class HistoryStore(context: Context) {
                 .getOrDefault(CardProtocol.UNKNOWN),
             note = json.stringOrNull("note"),
             archived = json.optBoolean("archived"),
-            rawHex = null
+            rawHex = null,
+            countDelta = if (json.has("countDelta") && !json.isNull("countDelta")) json.optInt("countDelta") else null
         )
     }
 
